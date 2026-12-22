@@ -1,0 +1,270 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+
+\title{\textbf{Cross-Market Crypto Factor Allocation and Tail-Risk Budgeting: Combining Variance Risk Premia, Staking-Adjusted Perpetual Basis, Crowding-Scaled Trend, and Tokenized RWA Carry}}
+\author{Dr.\ Tsz Leung Lam \\ \small Independent Researcher, Hong Kong \\ \small Replication Archive: \url{https://github.com/jlam000/crypto-cross-market-alpha-risk}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Unhedged digital-asset portfolios expose allocators to extreme crash convexity ($-76.63\%$ to $-85.46\%$ maximum drawdowns across July 2021--December 2026), while naive multi-strategy crypto carry sleeves still suffer severe unwinds when perpetual funding turns negative or implied volatility spikes. We construct and test a unified, strictly causal ($t-1$ signal) walk-forward factor allocation and tail-risk budgeting engine across 2,000 out-of-sample days (July 1, 2021 to December 21, 2026), integrating four cross-market mechanisms: (1) regime-filtered short 30-day crypto variance risk premia (\texttt{BTC}/\texttt{ETH} Deribit \texttt{DVOL}), (2) staking-adjusted perpetual basis carry combining \texttt{BTC}, \texttt{ETH}, and \texttt{JitoSOL}-staked \texttt{SOL} cash-and-carry, (3) perpetual-crowding and negative-semivariance gated volatility-targeted trend, and (4) a zero-backfill point-in-time Solana RWA and DeFi USD cash-management sweep (\texttt{\textasciicircum{}IRX}, \texttt{Save USDC}, \texttt{Kamino USDC}, \texttt{Ondo USDY}, \texttt{OnRe ONYC}). Across 2,000 days, the bounded equal-risk-contribution Capstone portfolio with Solana RWA sweep achieves a net 15 bps compound annual growth rate (CAGR) of \textbf{6.91\%} (\texttt{7.70\%} gross) at just \textbf{3.10\%} annualized volatility, raising the \textbf{Excess Sharpe ratio over 3-month U.S. T-Bills (\texttt{\textasciicircum{}IRX}) from 0.282 (\texttt{BTC} Buy \& Hold) and 0.396 (\texttt{Equal-Weight Crypto}) to 1.011 net (1.250 gross)} while cutting maximum drawdown from \textbf{$-76.63\%$ to $-3.36\%$} and daily 99\% Expected Shortfall from \textbf{$-10.35\%$ to $-0.73\%$}. Replacing idle $0\%$ stablecoin margin with a point-in-time Solana RWA waterfall lifts net portfolio CAGR by \texttt{+203 bps} over zero-cash (\texttt{4.88\%} to \texttt{6.91\%}) across the full sample, and during the 263-day 2026 institutional RWA bear market (\texttt{BTC -42.24\%} annualized, \texttt{-50.27\%} max drawdown), the RWA-backed Capstone portfolio delivers \textbf{+7.50\% net CAGR (\texttt{+8.32\%} gross, Excess Sharpe \texttt{1.259})} at \textbf{-1.30\% maximum drawdown}---outperforming an identical U.S. T-Bill cash sweep (\texttt{+6.64\%} CAGR) via idiosyncratic RWA credit carry. Execution-friction audits across exact leg-level turnover confirm net Sharpe durability from 0 to 30 bps (\texttt{293.5\%} p.a. weekly turnover preserving \texttt{6.59\%} net CAGR at \texttt{30 bps}).
+\end{abstract}
+
+\noindent\textbf{JEL Classification:} G12, G13, G14 \quad \textbf{arXiv Suggested Archive:} \texttt{q-fin.PM, q-fin.RM} \\
+\noindent\textbf{Keywords:} Cross-Market Factor Investing, Risk Budgeting, Variance Risk Premium, Perpetual Funding Carry, Liquid Staking CIP, Crowding Tail Risk, Tokenized Real-World Assets (RWA), Solana
+\vspace{0.5em}
+\hrule
+\vspace{0.8em}
+
+\section{Introduction}
+
+Institutional allocators evaluating digital assets confront a persistent structural tension: unconditional long exposure to Bitcoin (\texttt{BTC}), Ether (\texttt{ETH}), and Solana (\texttt{SOL}) delivers sporadic bull-market convexity punctuated by catastrophic multi-year drawdowns ($-76.63\%$ for \texttt{BTC} and $-85.46\%$ for an equal-weight \texttt{BTC/ETH/SOL} basket between July 2021 and December 2026), yielding modest multi-year geometric CAGR (\texttt{4.69\%}--\texttt{8.08\%}) alongside annualized volatility above $52\%$. Yet naive "market-neutral" carry harvesting creates its own hidden tail risk. During deleveraging cascades, unhedged short variance positions suffer violent gamma losses, static perpetual cash-and-carry positions bleed negative funding across bear markets (producing a $-13.33\%$ maximum drawdown in unstaked \texttt{BTC/ETH/SOL} perpetual carry), and billions of dollars in derivative margin collateral sit idle in zero-yield centralized exchange stablecoins.
+
+Prior companion studies isolated each structural inefficiency individually across the crypto derivatives and on-chain credit stack: cross-venue perpetual funding dispersion (\texttt{solana-perp-funding-econometrics}), staking-adjusted Covered Interest Parity via \texttt{JitoSOL} validator/MEV yields (\texttt{solana-staking-cip}), crowding-HAR tail-risk scaling (\texttt{perp-tail-risk-engine}), Deribit Variance Risk Premia and \texttt{\textasciicircum{}VIX} spillover (\texttt{crypto-volatility-skew-vrp}), on-chain utilization kinks in \texttt{Kamino Lend} (\texttt{solana-credit-stablecoins}), and real-world Treasury/credit yields via \texttt{BlackRock BUIDL}, \texttt{Ondo USDY}, and \texttt{OnRe ONYC} (\texttt{solana-rwa-yieldcoins}). This paper synthesizes those cross-market building blocks into \textbf{one unified, strictly causal ($t-1$ information set) institutional portfolio architecture} and tests its out-of-sample performance over 2,000 consecutive daily observations through December 21, 2026.
+
+We test four formal hypotheses:
+
+\begin{itemize}
+\item \textbf{Hypothesis H1 (Orthogonality and Unfiltered Fragility):} \emph{Crypto variance risk premia, staking-adjusted perpetual basis carry, and trend-following capture distinct, low-correlation risk premia relative to \texttt{BTC} spot, but static unfiltered implementation suffers deep regime drawdowns when funding turns negative or realized volatility explodes.}
+\item \textbf{Hypothesis H2 (Causal Regime Filtering Across VRP, CIP Basis, and Crowding):} \emph{Conditioning short variance on causal lagged \texttt{DVOL - RV30} spreads and \texttt{\textasciicircum{}VIX} stress, gating perpetual basis by lagged 14-day carry above U.S. T-Bills (\texttt{\textasciicircum{}IRX}) plus staking yield (\texttt{JitoSOL}), and throttling trend exposure when perp crowding and negative realized semivariance spike jointly improve Excess Sharpe ratios and halve drawdown severity.}
+\item \textbf{Hypothesis H3 (Point-in-Time Solana RWA Margin Sweeps):} \emph{Replacing zero-yield idle USD collateral and risk-off cash buffers with a strict point-in-time Solana RWA and DeFi yield waterfall (\texttt{Save USDC -> Kamino USDC -> Ondo USDY -> OnRe ONYC} entered strictly after each pool's inception date) adds positive risk-free alpha above idle cash and beats pure U.S. T-Bill sweeps (\texttt{\textasciicircum{}IRX}) during the 2026 bear market without introducing equity/crypto beta.}
+\item \textbf{Hypothesis H4 (Turnover-Adjusted Execution Capacity):} \emph{Evaluating exact leg-level portfolio turnover under one-way transaction costs up to \texttt{30 bps} demonstrates that weekly discrete rebalancing (\texttt{-44\%} turnover reduction vs. daily continuous parity) preserves positive excess Sharpe under aggressive taker-fee assumptions.}
+\end{itemize}
+
+\section{Data and Causal Methodology}
+
+\subsection{Multi-Source Daily Dataset (\texttt{2021-03-24} to \texttt{2026-12-21})}
+
+We assemble an automated daily replication dataset exclusively from public institutional feeds spanning 2,100 calendar days (\texttt{2021-03-24} to \texttt{2026-12-21}), reserving the first 99 days for rolling volatility/crowding window initialization and evaluating strictly \textbf{out-of-sample across $N = 2,000$ days (\texttt{2021-07-01} to \texttt{2026-12-21})}:
+
+\begin{enumerate}
+\item \textbf{Deribit Implied Volatility (\texttt{DVOL}):} Daily \texttt{BTC} and \texttt{ETH} 30-day forward implied volatility indices (\texttt{deribit\_dvol\_daily.csv}).
+\item \textbf{Binance Spot \& 8-Hour Perpetual Funding:} Daily spot \texttt{1d} closes (\texttt{BTCUSDT}, \texttt{ETHUSDT}, \texttt{SOLUSDT}) and daily aggregated sums of three 8-hour perpetual funding settlements (\texttt{00:00}, \texttt{08:00}, \texttt{16:00 UTC}).
+\item \textbf{DeFiLlama On-Chain Yields \& RWAs (Strict Zero-Backfill Inception Alignment):} \texttt{Save USDC} (live \texttt{2022-05-13}, mean \texttt{5.41\%}), \texttt{Kamino USDC} (\texttt{2023-11-18}, \texttt{6.58\%}), \texttt{JitoSOL} staking+MEV (\texttt{2025-03-26}, \texttt{6.07\%}), \texttt{Ondo USDY} (\texttt{2026-01-28}, \texttt{3.61\%}), and \texttt{OnRe ONYC} (\texttt{2026-04-03}, \texttt{11.30\%}).
+\item \textbf{TradFi Macro Benchmarks:} Daily \texttt{\textasciicircum{}VIX} equity implied volatility and 3-month U.S. Treasury Bill yields (\texttt{\textasciicircum{}IRX}), forward-filled causally across exchange holidays.
+\end{enumerate}
+
+\subsection{Sleeve Specifications and Strictly Causal Decision Rules ($t-1 \to t$)}
+
+Every portfolio weight, volatility scaling factor, and yield accrual rate applied on day $t$ is determined strictly from information observed at $t-1$.
+
+\textbf{1. Sleeve 1 --- Regime-Filtered Variance Risk Premium (\texttt{VRP}):} Using a daily delta-hedged variance payoff approximation (\texttt{1.0x} vega risk unit across equal-weighted \texttt{BTC} and \texttt{ETH} variance), gross daily VRP return on day $t$ equals:
+
+\begin{equation}
+r^{\text{VRP, static}}_t = \frac{1}{2}\sum_{a \in \{\text{BTC}, \text{ETH}\}} \frac{\left(\frac{\mathrm{DVOL}_{a, t-1}}{100}\right)^2 - 365\, r_{a, t}^2}{2 \left(\frac{\mathrm{DVOL}_{a, t-1}}{100}\right) \cdot 365}.
+\end{equation}
+
+The causal regime multiplier $m^{\text{VRP}}_{t-1} \in \{1.0, 0.40, 0.0\}$ scales exposure down to $0.40$ when trailing 3-day mean $\mathrm{DVOL} - \mathrm{RV}_{30} \le 0$ or $\mathrm{DVOL} / \mathrm{DVOL\_MA}_{60} \in [1.25, 1.45)$, and moves to $0.0$ (sweeping collateral into the RWA waterfall) during acute stress ($\mathrm{DVOL}$ ratio $\ge 1.45$, $\mathrm{VIX} \ge 35$, or trailing 3-day \texttt{BTC} drop $\le -10\%$).
+
+\textbf{2. Sleeve 2 --- Staking-Adjusted Perpetual Basis Carry (\texttt{Basis + JitoSOL}):} Unstaked basis earns simple daily perpetual funding across \texttt{BTC}, \texttt{ETH}, and \texttt{SOL}. Our engineered dynamic basis sleeve (\texttt{Basis\_Dynamic}) adds \texttt{JitoSOL} daily staking yield on \texttt{SOL} collateral post-March 2025 (eliminating the $-3.97\%$ unstaked CIP penalty) and activates each coin leg only when its trailing 14-day annualized total carry exceeds $\mathrm{IRX}_{t-1} + 1.50\%$; inactive margin defaults into the Solana RWA cash sweep. We note explicitly that funding-only accrual abstracts from intraday spot-perp mark-to-market basis jitter, motivating the inclusion of Sleeve 2 alongside higher-volatility option/trend risk sleeves via bounded weights rather than unconstrained inverse volatility.
+
+\textbf{3. Sleeve 3 --- Crowding-Gated Vol-Targeted Trend (\texttt{Trend}):} Long-only \texttt{BTC/ETH/SOL} trend (\texttt{MA15 > MA50}) scaled to $20\%$ target annualized volatility ($0.20 / \mathrm{RV21}_{t-1}$, capped at $1.20\times$) and rounded to $10\%$ buckets to suppress continuous micro-rebalancing. Extending \texttt{Perp-Tail-Risk-Engine}, whenever trailing 7-day average perpetual funding exceeds its causal expanding 85th percentile \textbf{and} trailing 7-day negative realized semivariance exceeds its causal expanding 80th percentile, position weight is halved ($0.45\times$) with freed margin swept to RWA yield.
+
+\textbf{4. Point-in-Time Solana RWA Cash-Sweep Waterfall (\texttt{rwa\_sweep\_daily}):} No pre-inception backfilling is permitted. Prior to May 2022, reserve yield equals $\mathrm{IRX}$; as \texttt{Save USDC} (\texttt{2022-05}), \texttt{Kamino USDC} (\texttt{2023-11}), \texttt{USDY} (\texttt{2026-01}), and \texttt{ONYC} (\texttt{2026-04}) go live on-chain, the waterfall shifts cleanly toward \texttt{40\% USDY + 35\% ONYC + 25\% Kamino USDC} in the 2026 institutional RWA era.
+
+\textbf{5. Bounded Equal-Risk-Contribution (ERC) \& Execution Rebalancing:} Portfolio allocations place $80\%$ total active risk budget across the three alpha sleeves using 63-day causal inverse-volatility weights shrunk $50\%$ toward equal risk weights (preventing ultra-low-variance funding accrual from monopolizing total capital) plus a dedicated $20\%$ core RWA stability reserve, filtered by a $5\%$ L1 weight deadband ($491.4\%$ exact annual leg-level turnover) and benchmarked against both daily continuous ERC ($525.0\%$) and 7-day discrete weekly rebalancing ($293.5\%$).
+
+\section{Empirical Results}
+
+\subsection{Full-Sample Walk-Forward Performance (\texttt{N = 2,000} Days, H1--H2)}
+
+Table 1 summarizes out-of-sample risk, return, Excess Sharpe over \texttt{\textasciicircum{}IRX}, tail CVaR, and correlation across all benchmarks, standalone sleeves, and integrated portfolios from July 1, 2021 to December 21, 2026.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Strategy / Portfolio (\texttt{N = 2,000} Days) & CAGR (\%) & Excess vs. \texttt{\textasciicircum{}IRX} (\%) & Ann. Vol (\%) & Excess Sharpe & Total Sharpe & Max DD (\%) & 99\% CVaR (\%) & \texttt{BTC} Corr \\
+\midrule
+\textbf{Benchmark: \texttt{BTC} Spot Buy \& Hold} & 4.69 & 14.83 & 52.56 & 0.282 & 0.350 & -76.63 & -10.35 & 1.000 \\
+\textbf{Benchmark: Equal-Weight Crypto (\texttt{BTC/ETH/SOL})} & 8.08 & 26.21 & 66.26 & 0.396 & 0.450 & -85.46 & -12.40 & 0.896 \\
+\textbf{Benchmark: \texttt{60/40} Crypto / Idle Cash} & 10.49 & 14.29 & 39.75 & 0.359 & 0.450 & -65.30 & -7.44 & 0.896 \\
+\textbf{Static Carry + Raw Trend (Unfiltered, 0\% Cash)} & 5.93 & 2.28 & 4.76 & 0.479 & 1.235 & -9.28 & -1.17 & 0.570 \\
+Sleeve 1a: Static \texttt{VRP} Short-Variance (\texttt{1x} Vega) & 4.65 & 1.00 & 3.08 & 0.322 & 1.489 & -5.18 & -1.12 & -0.012 \\
+\textbf{Sleeve 1b: Regime-Filtered \texttt{VRP} + RWA Sweep} & \textbf{5.87} & \textbf{2.15} & \textbf{2.61} & \textbf{0.821} & \textbf{2.202} & \textbf{-2.73} & \textbf{-0.97} & \textbf{-0.040} \\
+Sleeve 2a: Unstaked Perp Basis (\texttt{BTC/ETH/SOL}) & 3.93 & 0.30 & 2.78 & 0.109 & 1.404 & -13.33 & -0.67 & -0.033 \\
+\textbf{Sleeve 2b: Staked \texttt{JitoSOL} + Gated Perp + RWA} & \textbf{8.76} & \textbf{4.80} & \textbf{0.57} & \textbf{8.300} & \textbf{14.735} & \textbf{-0.20} & \textbf{-0.03} & \textbf{0.034} \\
+Sleeve 3a: Raw Vol-Targeted Trend (\texttt{20\%} Target) & 8.51 & 5.54 & 13.95 & 0.397 & 0.655 & -22.32 & -2.93 & 0.592 \\
+\textbf{Sleeve 3b: Crowding-Gated Trend + RWA Sweep} & \textbf{12.20} & \textbf{8.88} & \textbf{13.89} & \textbf{0.639} & \textbf{0.898} & \textbf{-20.57} & \textbf{-2.90} & \textbf{0.589} \\
+Capstone Bounded-ERC (\texttt{0\%} Idle Cash) & 4.88 & 1.22 & 3.09 & 0.395 & 1.561 & -3.86 & -0.75 & 0.591 \\
+Capstone Bounded-ERC + U.S. T-Bill Sweep (\texttt{\textasciicircum{}IRX}) & 7.03 & 3.25 & 3.08 & 1.052 & 2.219 & -3.11 & -0.75 & 0.591 \\
+\textbf{Capstone Bounded-ERC + Solana RWA (Gross)} & \textbf{7.70} & \textbf{3.87} & \textbf{3.10} & \textbf{1.250} & \textbf{2.411} & \textbf{-3.18} & \textbf{-0.72} & \textbf{0.588} \\
+\textbf{Capstone Bounded-ERC + Solana RWA (Net \texttt{15 bps})} & \textbf{6.91} & \textbf{3.14} & \textbf{3.10} & \textbf{1.011} & \textbf{2.170} & \textbf{-3.36} & \textbf{-0.73} & \textbf{0.588} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{Note:} Daily \texttt{\textasciicircum{}IRX} T-Bill yield accrued over 2021--2026 creates an arithmetic-vs-geometric contrast on \texttt{52.56\%} vol \texttt{BTC}: geometric CAGR (\texttt{4.69\%}) is pulled down by variance drag relative to arithmetic mean excess return (\texttt{+14.83\%}). Meanwhile, bounded low-vol multi-factor compounding eliminates variance drag cleanly.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_cumulative_wealth_drawdown.png}
+\caption{Cumulative Wealth and Drawdown Profile}
+\end{figure}
+
+Three empirical conclusions emerge cleanly from Table 1 and Figures 1--2:
+
+\begin{enumerate}
+\item \textbf{Every Causal Filter Creates Independent Value (H2):} Regime gating in \texttt{VRP} cuts maximum drawdown nearly in half (\texttt{-5.18\% -> -2.73\%}) and more than doubles Excess Sharpe (\texttt{0.322 -> 0.821}). Gating negative perpetual carry and staking \texttt{SOL} via \texttt{JitoSOL} prevents the \texttt{-13.33\%} unstaked bear-market basis bleed (\texttt{0.109} vs. \texttt{8.300} Excess Sharpe; see note in Section 2.2 on funding accrual variance). Crowding-HAR scaling on \texttt{Trend} lifts CAGR from \texttt{8.51\%} to \texttt{12.20\%} and raises Excess Sharpe from \texttt{0.397} to \texttt{0.639}.
+\item \textbf{Low Cross-Sleeve Correlation:} Figure 2 Panel B confirms that filtered \texttt{VRP} exhibits virtually zero correlation with \texttt{BTC} (\texttt{-0.04}), slight negative correlation with \texttt{Trend} (\texttt{-0.13}), and low correlation with \texttt{Basis} (\texttt{+0.12}), enabling portfolio volatility to compress to \texttt{3.10\%} p.a. (\texttt{-3.36\%} MaxDD net of 15 bps).
+\item \textbf{Dramatic Tail Compression:} Daily 99\% CVaR drops by more than an order of magnitude from \texttt{-10.35\%} (\texttt{BTC}) and \texttt{-12.40\%} (\texttt{Crypto EW}) down to \texttt{-0.73\%} (\texttt{Capstone RWA Net 15 bps}), while annualized Calmar ratio jumps from \texttt{0.061} (\texttt{BTC}) to \texttt{2.057}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_sleeve_attribution_frontier.png}
+\caption{Risk-Return Frontier and Cross-Sleeve Correlation Matrix}
+\end{figure}
+
+\subsection{Sub-Period Attribution \& Institutional RWA Cash-Sweep Value-Add (H3)}
+
+To isolate the marginal contribution of Solana's maturing institutional RWA infrastructure without survivorship or backfill distortion, Table 2 reports identical walk-forward allocations across three nested windows: Full Sample (\texttt{N = 2,000}), Post-\texttt{JitoSOL} CIP Era (\texttt{2025-03-26} to \texttt{2026-12-21}, \texttt{N = 636}), and the live Institutional \texttt{ONYC + USDY} RWA Era (\texttt{2026-04-03} to \texttt{2026-12-21}, \texttt{N = 263}).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Regime Window & Strategy & Days & CAGR (\%) & Excess (\%) & Vol (\%) & Excess Sharpe & Total Sharpe & Max DD (\%) \\
+\midrule
+\textbf{Full OOS (\texttt{2021-07..2026-12})} & \texttt{BTC} Buy \& Hold & 2,000 & 4.69 & 14.83 & 52.56 & 0.282 & 0.350 & -76.63 \\
+Full OOS (\texttt{2021-07..2026-12}) & Unfiltered Static Carry & 2,000 & 5.93 & 2.28 & 4.76 & 0.479 & 1.235 & -9.28 \\
+Full OOS (\texttt{2021-07..2026-12}) & Capstone + T-Bill (\texttt{\textasciicircum{}IRX}) & 2,000 & 7.03 & 3.25 & 3.08 & 1.052 & 2.219 & -3.11 \\
+Full OOS (\texttt{2021-07..2026-12}) & \textbf{Capstone + RWA (Net \texttt{15 bps})} & 2,000 & \textbf{6.91} & \textbf{3.14} & \textbf{3.10} & \textbf{1.011} & \textbf{2.170} & \textbf{-3.36} \\
+\textbf{CIP + JitoSOL (\texttt{2025-03..2026-12})} & \texttt{BTC} Buy \& Hold & 636 & -31.64 & -31.84 & 44.67 & -0.713 & -0.626 & -65.44 \\
+CIP + JitoSOL (\texttt{2025-03..2026-12}) & Unfiltered Static Carry & 636 & 3.15 & -0.66 & 4.65 & -0.142 & 0.690 & -5.71 \\
+CIP + JitoSOL (\texttt{2025-03..2026-12}) & Capstone + T-Bill (\texttt{\textasciicircum{}IRX}) & 636 & 4.65 & 0.73 & 3.19 & 0.229 & 1.443 & -3.11 \\
+CIP + JitoSOL (\texttt{2025-03..2026-12}) & \textbf{Capstone + RWA (Net \texttt{15 bps})} & 636 & \textbf{4.55} & \textbf{0.63} & \textbf{3.19} & \textbf{0.197} & \textbf{1.410} & \textbf{-3.36} \\
+\textbf{ONYC+USDY RWA (\texttt{2026-04..2026-12})} & \texttt{BTC} Buy \& Hold & 263 & -42.24 & -48.04 & 45.86 & -1.048 & -0.964 & -50.27 \\
+ONYC+USDY RWA (\texttt{2026-04..2026-12}) & Unfiltered Static Carry & 263 & 5.88 & 1.99 & 4.47 & 0.444 & 1.299 & -3.01 \\
+ONYC+USDY RWA (\texttt{2026-04..2026-12}) & Capstone + T-Bill (\texttt{\textasciicircum{}IRX}) & 263 & 6.64 & 2.64 & 2.74 & 0.964 & 2.361 & -1.32 \\
+\textbf{ONYC+USDY RWA (\texttt{2026-04..2026-12})} & \textbf{Capstone + RWA (Gross)} & 263 & \textbf{8.32} & \textbf{4.20} & \textbf{2.74} & \textbf{1.536} & \textbf{2.934} & \textbf{-1.21} \\
+\textbf{ONYC+USDY RWA (\texttt{2026-04..2026-12})} & \textbf{Capstone + RWA (Net \texttt{15 bps})} & 263 & \textbf{7.50} & \textbf{3.45} & \textbf{2.74} & \textbf{1.259} & \textbf{2.655} & \textbf{-1.30} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+During the acute 2026 crypto contraction (\texttt{April 3--December 21, 2026}, when \texttt{BTC} dropped \texttt{-42.24\%} annualized and \texttt{Crypto EW} fell \texttt{-36.86\%}), static unfiltered carry barely beat T-Bills (\texttt{+1.99\%} excess, Excess Sharpe \texttt{0.444}), whereas the Solana RWA-backed Capstone portfolio achieved \textbf{+8.32\% gross / +7.50\% net CAGR} (\texttt{+168 bps/yr} gross value-add strictly above an identical \texttt{\textasciicircum{}IRX} T-Bill sweep at \texttt{6.64\%}), lifting Excess Sharpe from \texttt{0.964} (\texttt{\textasciicircum{}IRX}) to \texttt{1.536} gross (\texttt{1.259} net) with a \textbf{\texttt{-1.30\%} maximum drawdown} (Figure 3).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig3_rwa_cash_sweep_regime.png}
+\caption{Institutional Solana RWA Bear-Market Resilience and Yield Waterfall}
+\end{figure}
+
+\subsection{Crisis Regime Audit and Transaction-Cost Sensitivity (H4)}
+
+Table 3 evaluates daily crisis behavior across four historical dislocation buckets: severe \texttt{BTC} crash days (\texttt{<= -5\%}, $N = 70$), altcoin cascade days (\texttt{SOL <= -8\%}, $N = 78$), U.S. equity macro volatility spikes (\texttt{\textasciicircum{}VIX >= 25}, $N = 272$), and negative Solana perpetual funding days ($N = 600$).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Stress Regime & $N$ Days & Strategy & Mean Daily (bps) & Median (bps) & Worst Day (\%) & Positive Days (\%) \\
+\midrule
+\textbf{Severe Crash (\texttt{BTC <= -5\%})} & 70 & \texttt{Crypto EW} & -810.0 & -738.7 & -24.59 & 0.0 \\
+Severe Crash (\texttt{BTC <= -5\%}) & 70 & Static Unfiltered & -44.8 & -33.9 & -2.69 & 2.9 \\
+Severe Crash (\texttt{BTC <= -5\%}) & 70 & Static \texttt{VRP} & -35.9 & -27.4 & -1.55 & 4.3 \\
+Severe Crash (\texttt{BTC <= -5\%}) & 70 & Filtered \texttt{VRP} & -24.9 & -17.9 & -1.55 & 17.1 \\
+\textbf{Severe Crash (\texttt{BTC <= -5\%})} & 70 & \textbf{Capstone RWA (Net \texttt{15 bps})} & \textbf{-27.8} & \textbf{-22.4} & \textbf{-1.42} & \textbf{10.0} \\
+\textbf{Altcoin Shock (\texttt{SOL <= -8\%})} & 78 & \texttt{Crypto EW} & -785.7 & -718.0 & -24.59 & 0.0 \\
+Altcoin Shock (\texttt{SOL <= -8\%}) & 78 & Static Unfiltered & -39.6 & -22.0 & -2.69 & 7.7 \\
+\textbf{Altcoin Shock (\texttt{SOL <= -8\%})} & 78 & \textbf{Capstone RWA (Net \texttt{15 bps})} & \textbf{-25.3} & \textbf{-14.6} & \textbf{-1.42} & \textbf{11.5} \\
+\textbf{Macro Stress (\texttt{\textasciicircum{}VIX >= 25})} & 272 & \texttt{Crypto EW} & -14.8 & -26.7 & -24.59 & 48.5 \\
+Macro Stress (\texttt{\textasciicircum{}VIX >= 25}) & 272 & Static Unfiltered & -1.3 & +2.3 & -2.69 & 66.9 \\
+\textbf{Macro Stress (\texttt{\textasciicircum{}VIX >= 25})} & 272 & \textbf{Capstone RWA (Net \texttt{15 bps})} & \textbf{+0.9} & \textbf{+1.6} & \textbf{-0.75} & \textbf{70.2} \\
+\textbf{Neg. Funding (\texttt{SOL Fund < 0})} & 600 & Static Unfiltered & -0.0 & +1.4 & -2.69 & 63.3 \\
+\textbf{Neg. Funding (\texttt{SOL Fund < 0})} & 600 & \textbf{Capstone RWA (Net \texttt{15 bps})} & \textbf{+1.3} & \textbf{+1.5} & \textbf{-1.29} & \textbf{69.3} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Across all 70 severe Bitcoin crash days (\texttt{-810.0 bps} average loss on \texttt{Crypto EW}, worst single day \texttt{-24.59\%}), the Net Capstone RWA portfolio loses just \texttt{-27.8 bps} on average (worst day \texttt{-1.42\%}), while earning positive daily returns (\texttt{+0.9 bps} mean, \texttt{70.2\%} positive hit rate) during \texttt{\textasciicircum{}VIX >= 25} macro turmoil and (\texttt{+1.3 bps} mean) across 600 negative perp funding days.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig4_stress_audit_and_fee_drag.png}
+\caption{Stress Regime Audit and Execution Cost Sensitivity}
+\end{figure}
+
+Finally, Table 4 stress-tests exact asset-leg turnover against one-way execution fees of \texttt{0 bps} (gross), \texttt{5 bps} (VIP maker), \texttt{15 bps} (institutional blended), and \texttt{30 bps} (taker stress).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Rebalancing Schedule & Assumed Fee (\texttt{bps}) & Ann. Turnover (\%) & Net CAGR (\%) & Excess Sharpe & Total Sharpe & Max DD (\%) \\
+\midrule
+\textbf{Weekly Discrete Rebalance (\texttt{7d})} & 0 & 293.5 & 7.53 & 1.265 & 2.491 & -4.22 \\
+Weekly Discrete Rebalance (\texttt{7d}) & 5 & 293.5 & 7.38 & 1.215 & 2.441 & -4.25 \\
+Weekly Discrete Rebalance (\texttt{7d}) & 15 & 293.5 & 7.06 & 1.114 & 2.339 & -4.32 \\
+\textbf{Weekly Discrete Rebalance (\texttt{7d})} & \textbf{30} & \textbf{293.5} & \textbf{6.59} & \textbf{0.963} & \textbf{2.186} & \textbf{-4.42} \\
+\textbf{5\% Weight Deadband + Bucketed Trend} & 0 & 491.4 & 7.70 & 1.250 & 2.411 & -3.18 \\
+5\% Weight Deadband + Bucketed Trend & 5 & 491.4 & 7.44 & 1.170 & 2.331 & -3.24 \\
+\textbf{5\% Weight Deadband + Bucketed Trend} & \textbf{15} & \textbf{491.4} & \textbf{6.91} & \textbf{1.011} & \textbf{2.170} & \textbf{-3.36} \\
+5\% Weight Deadband + Bucketed Trend & 30 & 491.4 & 6.13 & 0.771 & 1.928 & -3.54 \\
+\textbf{Daily Unbuffered ERC (Continuous)} & 0 & 525.0 & 8.09 & 1.482 & 2.746 & -2.55 \\
+Daily Unbuffered ERC (Continuous) & 15 & 525.0 & 7.24 & 1.204 & 2.466 & -2.74 \\
+Daily Unbuffered ERC (Continuous) & 30 & 525.0 & 6.40 & 0.926 & 2.185 & -2.92 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Notice the clear economic trade-off revealed in Figure 4 Panel B: continuous daily rebalancing captures the tightest crisis drawdown protection (\texttt{-2.55\%} to \texttt{-2.92\%}), whereas \texttt{7-day} discrete rebalancing slashes turnover by 44\% (\texttt{525.0\% -> 293.5\%} p.a.) and delivers the \textbf{highest net return (\texttt{6.59\%} CAGR, \texttt{0.963} Excess Sharpe) under heavy \texttt{30 bps} taker execution costs}.
+
+\section{Methodological Caveats and Implementation Risks}
+
+\begin{enumerate}
+\item \textbf{Perpetual Funding Accrual vs. Intraday Basis MTM:} Our daily perp carry series sums realized 8-hour funding payments cleanly without modeling temporary intraday futures-vs-spot basis widening during flash wicks, which increases live margin maintenance requirements even when funding eventually reverts.
+\item \textbf{Smart-Contract \& Custodial Risk on RWA Loops:} The \texttt{+168 bps/yr} yield uplift over U.S. T-Bills during 2026 reflects underlying insurance/private-credit exposure (\texttt{ONYC}) and DeFi lending utilization risk (\texttt{Kamino USDC}), which require counterparty haircuts relative to sovereign bills.
+\item \textbf{Option Delta-Hedging Discreteness:} Our VRP sleeve approximates daily delta-hedged variance swaps via \texttt{DVOL} and daily squared returns; real discrete option book execution introduces bid-ask spread and vega-margin convexity during extreme gap events.
+\end{enumerate}
+
+\section{Conclusion}
+
+Combining orthogonal derivatives risk premia (\texttt{BTC/ETH} Volatility Risk Premia, staking-adjusted \texttt{JitoSOL} and \texttt{BTC/ETH} perpetual basis, and crowding-gated crypto trend) with a point-in-time Solana RWA collateral waterfall fundamentally transforms digital-asset risk-adjusted compounding. Across 2,000 causal out-of-sample days (\texttt{2021--2026}), our bounded equal-risk-contribution engine lifts Excess Sharpe over U.S. T-Bills from \texttt{0.282} (\texttt{BTC}) to \texttt{1.011} net (\texttt{1.250} gross), shrinks peak drawdowns from \texttt{-76.63\%} to \texttt{-3.36\%}, and preserves \texttt{+7.50\%} net CAGR through the \texttt{-42.24\%} 2026 crypto contraction.
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1} Bakshi, G., \& Kapadia, N. (2003). Delta-hedged gains and the negative market volatility risk premium. \emph{Review of Financial Studies}, 16(2), 527--566.
+
+\bibitem{ref2} Breeden, D. T., \& Litzenberger, R. H. (1978). Prices of state-contingent claims implicit in option prices. \emph{Journal of Business}, 51(4), 621--651.
+
+\bibitem{ref3} Carr, P., \& Wu, L. (2009). Variance risk premiums. \emph{Review of Financial Studies}, 22(3), 1311--1341.
+
+\bibitem{ref4} Du, W., Tepper, A., \& Verdelhan, A. (2018). Deviations from covered interest rate parity. \emph{Journal of Finance}, 73(3), 915--957.
+
+\bibitem{ref5} Lam, T. L. (2026a). Staking-adjusted covered interest parity on Solana: Validator yields, perpetual carry, and dated futures basis. Working Paper (\texttt{solana-staking-cip}).
+
+\bibitem{ref6} Lam, T. L. (2026b). Leverage crowding, deleveraging cascades, and tail-risk margining in cryptocurrency perpetual futures. Working Paper (\texttt{perp-tail-risk-engine}).
+
+\bibitem{ref7} Lam, T. L. (2026c). Variance risk premia, volatility skew, and perp cascade dynamics: Evidence from multi-exchange crypto options. Working Paper (\texttt{crypto-volatility-skew-vrp}).
+
+\bibitem{ref8} Lam, T. L. (2026d). Institutional real-world assets (RWAs) and yieldcoins on Solana: Treasury pass-through, collateral looping, and secondary liquidity premia. Working Paper (\texttt{solana-rwa-yieldcoins}).
+
+\end{thebibliography}
+
+\end{document}

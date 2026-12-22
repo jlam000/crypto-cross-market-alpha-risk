@@ -1,0 +1,15 @@
+strategy,n_days,cagr_pct,excess_ann_pct,ann_vol_pct,excess_sharpe,total_sharpe,excess_sortino,calmar,max_dd_pct,cvar99_daily_pct,btc_corr,btc_crash_mean_bps,ann_turnover_pct
+Benchmark: BTC Spot Buy & Hold,2000,4.69,14.83,52.56,0.282,0.35,0.289,0.061,-76.63,-10.35,1.0,-718.7,0.0
+Benchmark: Equal-Weight Crypto (BTC/ETH/SOL),2000,8.08,26.21,66.26,0.396,0.45,0.399,0.095,-85.46,-12.4,0.896,-810.0,0.0
+Benchmark: 60/40 Crypto / Idle Cash,2000,10.49,14.29,39.75,0.359,0.45,0.363,0.161,-65.3,-7.44,0.896,-486.0,0.0
+"Static Carry + Raw Trend (Unfiltered, 0% Cash)",2000,5.93,2.28,4.76,0.479,1.235,0.417,0.639,-9.28,-1.17,0.57,-44.8,0.0
+Sleeve 1a: Static VRP Short-Variance (1x Vega),2000,4.65,1.0,3.08,0.322,1.489,0.167,0.897,-5.18,-1.12,-0.012,-35.9,0.0
+Sleeve 1b: Regime-Filtered VRP + RWA Sweep,2000,5.87,2.15,2.61,0.821,2.202,0.422,2.151,-2.73,-0.97,-0.04,-24.9,0.0
+Sleeve 2a: Unstaked Perp Basis (BTC/ETH/SOL),2000,3.93,0.3,2.78,0.109,1.404,0.07,0.295,-13.33,-0.67,-0.033,-0.5,0.0
+Sleeve 2b: Staked JitoSOL + Gated Perp + RWA,2000,8.76,4.8,0.57,8.3,14.735,20.567,42.791,-0.2,-0.03,0.034,3.1,0.0
+Sleeve 3a: Raw Vol-Targeted Trend (20% Vol Target),2000,8.51,5.54,13.95,0.397,0.655,0.503,0.381,-22.32,-2.93,0.592,-98.0,0.0
+Sleeve 3b: Crowding-Gated Trend + RWA Sweep,2000,12.2,8.88,13.89,0.639,0.898,0.624,0.593,-20.57,-2.9,0.589,-96.6,0.0
+Capstone Bounded-ERC (0% Idle Cash),2000,4.88,1.22,3.09,0.395,1.561,0.363,1.265,-3.86,-0.75,0.591,-28.8,491.4
+Capstone Bounded-ERC + U.S. T-Bill Sweep (^IRX),2000,7.03,3.25,3.08,1.052,2.219,0.869,2.261,-3.11,-0.75,0.591,-28.4,491.4
+Capstone Bounded-ERC + Solana RWA Sweep (Gross),2000,7.7,3.87,3.1,1.25,2.411,1.052,2.42,-3.18,-0.72,0.588,-27.5,491.4
+Capstone Bounded-ERC + Solana RWA (Net 15 bps),2000,6.91,3.14,3.1,1.011,2.17,0.878,2.057,-3.36,-0.73,0.588,-27.8,491.4

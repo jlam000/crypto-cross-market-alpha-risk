@@ -1,0 +1,13 @@
+strategy,n_days,cagr_pct,excess_ann_pct,ann_vol_pct,excess_sharpe,total_sharpe,excess_sortino,calmar,max_dd_pct,cvar99_daily_pct,btc_corr,btc_crash_mean_bps,ann_turnover_pct,fee_bps,rebalance_rule
+Weekly Discrete Rebalance (7d) @ 0 bps,2000,7.53,3.71,2.93,1.265,2.491,1.035,1.787,-4.22,-0.71,0.593,-28.5,293.5,0,Weekly Discrete Rebalance (7d)
+Weekly Discrete Rebalance (7d) @ 5 bps,2000,7.38,3.57,2.93,1.215,2.441,1.004,1.735,-4.25,-0.71,0.594,-28.5,293.5,5,Weekly Discrete Rebalance (7d)
+Weekly Discrete Rebalance (7d) @ 15 bps,2000,7.06,3.27,2.94,1.114,2.339,0.93,1.635,-4.32,-0.71,0.594,-28.7,293.5,15,Weekly Discrete Rebalance (7d)
+Weekly Discrete Rebalance (7d) @ 30 bps,2000,6.59,2.83,2.94,0.963,2.186,0.808,1.492,-4.42,-0.71,0.595,-29.0,293.5,30,Weekly Discrete Rebalance (7d)
+5% Weight Deadband + Bucketed Trend (Baseline) @ 0 bps,2000,7.7,3.87,3.1,1.25,2.411,1.052,2.42,-3.18,-0.72,0.588,-27.5,491.4,0,5% Weight Deadband + Bucketed Trend (Baseline)
+5% Weight Deadband + Bucketed Trend (Baseline) @ 5 bps,2000,7.44,3.63,3.1,1.17,2.331,1.001,2.294,-3.24,-0.73,0.588,-27.6,491.4,5,5% Weight Deadband + Bucketed Trend (Baseline)
+5% Weight Deadband + Bucketed Trend (Baseline) @ 15 bps,2000,6.91,3.14,3.1,1.011,2.17,0.878,2.057,-3.36,-0.73,0.588,-27.8,491.4,15,5% Weight Deadband + Bucketed Trend (Baseline)
+5% Weight Deadband + Bucketed Trend (Baseline) @ 30 bps,2000,6.13,2.4,3.11,0.771,1.928,0.686,1.733,-3.54,-0.73,0.587,-28.1,491.4,30,5% Weight Deadband + Bucketed Trend (Baseline)
+Daily Unbuffered ERC (Continuous) @ 0 bps,2000,8.09,4.22,2.85,1.482,2.746,1.249,3.173,-2.55,-0.65,0.565,-25.4,525.0,0,Daily Unbuffered ERC (Continuous)
+Daily Unbuffered ERC (Continuous) @ 5 bps,2000,7.8,3.96,2.85,1.39,2.653,1.191,2.989,-2.61,-0.65,0.566,-25.5,525.0,5,Daily Unbuffered ERC (Continuous)
+Daily Unbuffered ERC (Continuous) @ 15 bps,2000,7.24,3.43,2.85,1.204,2.466,1.046,2.646,-2.74,-0.65,0.565,-25.7,525.0,15,Daily Unbuffered ERC (Continuous)
+Daily Unbuffered ERC (Continuous) @ 30 bps,2000,6.4,2.65,2.86,0.926,2.185,0.824,2.189,-2.92,-0.66,0.565,-26.0,525.0,30,Daily Unbuffered ERC (Continuous)
