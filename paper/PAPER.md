@@ -167,6 +167,40 @@ Notice the clear economic trade-off revealed in Figure 4 Panel B: continuous dai
 
 ---
 
+### 3.4 Stationary Block Bootstrap Inference and Parameter Sensitivity
+
+To test statistical significance without relying on normality or i.i.d. daily assumptions, Table 5 conducts a paired **Politis–Romano stationary circular block bootstrap** ($4{,}000$ resamples, expected block length $b = 10$ days preserving autocorrelation and volatility clustering) alongside a **Diebold–Mariano downside squared-loss test** ($\min(r_t, 0)^2$ reduction) comparing `Capstone Bounded-ERC + Solana RWA (Net 15 bps)` against all benchmarks.
+
+| Benchmark Compared Against Capstone RWA (Net `15 bps`) | Capstone ES | Bench ES | $\Delta\text{ES}$ | Boot 95% CI | Boot $p$ | Tail-Loss DM $t$ | Tail DM $p$ | $\Delta\text{ES}$ (2026 RWA Era) |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| **`BTC` Spot Buy & Hold** | 1.011 | 0.282 | +0.729 | `[-0.108, +1.557]` | 0.0825 | **-11.77** | **0.0000** | **+2.306** |
+| **Crypto Equal-Weight (`BTC/ETH/SOL`)** | 1.011 | 0.396 | +0.615 | `[-0.094, +1.308]` | 0.0845 | **-11.82** | **0.0000** | **+1.972** |
+| **Unfiltered Static Carry + Trend** | 1.011 | 0.479 | **+0.532** | **`[+0.095, +1.012]`** | **0.0198** | **-5.08** | **0.0000** | **+0.815** |
+| **Capstone ERC (`0%` Idle Cash)** | 1.011 | 0.395 | **+0.616** | **`[+0.490, +0.758]`** | **0.0000** | -1.83 | 0.0679 | **+1.132** |
+| Capstone ERC + U.S. T-Bill Sweep (`^IRX`) | 1.011 | 1.052 | -0.041 | `[-0.158, +0.095]` | 0.5158 | -0.91 | 0.3629 | **+0.295** |
+
+Three rigorous statistical conclusions emerge from Table 5:
+1. **Significant Excess Sharpe Lift Over Static Filtering & Zero-Yield Cash:** Even net of 15 bps costs, regime conditioning beats `Unfiltered Static Carry + Trend` at the 5% level ($\Delta\text{ES} = +0.532$, $p = 0.0198$), while replacing `0%` cash raises Excess Sharpe by $+0.616$ ($p < 0.0001$).
+2. **Decisive Tail-Risk Dominances:** Downside squared tail losses fall with extreme statistical significance against `BTC` ($t = -11.77$), `Crypto EW` ($t = -11.82$), and `Unfiltered Static Carry` ($t = -5.08$, all $p < 0.0001$).
+3. **2026 Solana RWA Regime Uplift:** Across the full 5.5-year sample, pre-2026 DeFi yield volatility plus 15 bps turnover drag leaves net Excess Sharpe statistically indistinguishable from `^IRX` T-Bills ($\Delta = -0.041$, $p = 0.5158$), **whereas once institutional `USDY` + `ONYC` RWAs go live in 2026**, net RWA Excess Sharpe exceeds `^IRX` by **+0.295** and `BTC` by **+2.306**.
+
+Finally, Table 6 tests whether results depend on tuned hyperparameters by evaluating 10 causal perturbations around an equal-sleeve reference (stripping bounded inverse-volatility ERC weighting): across trend windows from `10/30` to `30/90`, RWA reserves from `10%` to `35%`, deadbands from `2.5%` to `10%`, and perp carry hurdles from `0` to `300 bps`, net 15 bps CAGR remains positive (`5.61%`–`9.09%`), Excess Sharpe ranges cleanly between `0.541` and `1.398` (always dominating `BTC` at `0.282`), and MaxDD stays bounded within `-2.76%` to `-4.77%`.
+
+| Causal Specification (`N = 2,000` Days, Net `15 bps`) | Net CAGR (%) | Ann. Vol (%) | Excess Sharpe | Max DD (%) | Ann. Turnover (%) |
+|---|---:|---:|---:|---:|---:|
+| Equal-Sleeve Reference (`MA15/50`, `20%` RWA, `5%` Band, `150bp` Hurdle) | 7.08 | 3.82 | 0.869 | -3.73 | 464.1 |
+| Fast Trend (`MA10/30`) | 9.09 | 3.70 | 1.398 | -3.44 | 480.0 |
+| Slow Trend (`MA20/60`) | 6.70 | 3.75 | 0.790 | -4.77 | 457.0 |
+| Ultra-Slow Trend (`MA30/90`) | 5.61 | 3.55 | 0.541 | -4.14 | 441.1 |
+| Lower RWA Reserve (`10%`) | 7.29 | 4.22 | 0.837 | -4.40 | 522.9 |
+| Higher RWA Reserve (`35%`) | 6.30 | 3.13 | 0.818 | -2.76 | 375.9 |
+| Tight Deadband (`2.5%`) | 7.31 | 3.71 | 0.951 | -3.57 | 470.4 |
+| Wide Deadband (`10%`) | 6.36 | 3.76 | 0.703 | -4.24 | 409.8 |
+| Zero Perp Hurdle (`0 bps`) | 7.38 | 3.73 | 0.964 | -3.76 | 472.1 |
+| Strict Perp Hurdle (`300 bps`) | 7.93 | 3.81 | 1.080 | -3.37 | 445.6 |
+
+---
+
 ## 4. Methodological Caveats and Implementation Risks
 
 1. **Perpetual Funding Accrual vs. Intraday Basis MTM:** Our daily perp carry series sums realized 8-hour funding payments cleanly without modeling temporary intraday futures-vs-spot basis widening during flash wicks, which increases live margin maintenance requirements even when funding eventually reverts.

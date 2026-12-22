@@ -1,0 +1,6 @@
+benchmark,capstone_net15_es,bench_es,delta_es,boot_ci95_lo,boot_ci95_hi,boot_p_value,tail_sq_loss_dm_t,tail_dm_p,delta_es_2026_rwa_era
+BTC Spot Buy & Hold,1.011,0.282,0.729,-0.108,1.557,0.0825,-11.77,0.0,2.306
+Crypto Equal-Weight (BTC/ETH/SOL),1.011,0.396,0.615,-0.094,1.308,0.0845,-11.82,0.0,1.972
+Unfiltered Static Carry + Trend,1.011,0.479,0.532,0.095,1.012,0.0198,-5.08,0.0,0.815
+Capstone ERC (0% Idle Cash),1.011,0.395,0.616,0.49,0.758,0.0,-1.83,0.0679,1.132
+Capstone ERC + T-Bill Sweep (^IRX),1.011,1.052,-0.041,-0.158,0.095,0.5158,-0.91,0.3629,0.295

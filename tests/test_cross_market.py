@@ -24,11 +24,17 @@ def test_tables_and_monotonic_dominance():
     t2 = pd.read_csv(ROOT / "data" / "tables" / "table2_subperiod_rwa_attribution.csv")
     t3 = pd.read_csv(ROOT / "data" / "tables" / "table3_stress_regime_audit.csv")
     t4 = pd.read_csv(ROOT / "data" / "tables" / "table4_execution_cost_sensitivity.csv")
+    t5 = pd.read_csv(ROOT / "data" / "tables" / "table5_bootstrap_inference.csv")
+    t6 = pd.read_csv(ROOT / "data" / "tables" / "table6_parameter_sensitivity.csv")
 
     assert len(t1) >= 14
     assert len(t2) == 18
     assert len(t3) == 25
     assert len(t4) == 12
+    assert len(t5) == 5
+    assert len(t6) == 10
+    assert (t6["excess_sharpe"] > 0.50).all()
+    assert (t6["max_dd_pct"] > -5.5).all()
 
     cap_net = t1[t1["strategy"].str.contains("Net 15 bps")].iloc[0]
     btc = t1[t1["strategy"].str.contains("BTC Spot")].iloc[0]

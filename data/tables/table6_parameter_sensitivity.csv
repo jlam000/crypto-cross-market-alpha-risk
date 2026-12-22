@@ -1,0 +1,11 @@
+specification,net15_cagr_pct,ann_vol_pct,excess_sharpe,max_dd_pct,ann_turnover_pct
+"Equal-Sleeve Reference (MA15/50, 20% RWA, 5% Band, 150bp Hurdle)",7.08,3.82,0.869,-3.73,464.1
+Fast Trend (MA10/30),9.09,3.7,1.398,-3.44,480.0
+Slow Trend (MA20/60),6.7,3.75,0.79,-4.77,457.0
+Ultra-Slow Trend (MA30/90),5.61,3.55,0.541,-4.14,441.1
+Lower RWA Reserve (10%),7.29,4.22,0.837,-4.4,522.9
+Higher RWA Reserve (35%),6.3,3.13,0.818,-2.76,375.9
+Tight Deadband (2.5%),7.31,3.71,0.951,-3.57,470.4
+Wide Deadband (10%),6.36,3.76,0.703,-4.24,409.8
+Zero Perp Hurdle (0 bps),7.38,3.73,0.964,-3.76,472.1
+Strict Perp Hurdle (300 bps),7.93,3.81,1.08,-3.37,445.6
