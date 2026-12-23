@@ -162,7 +162,7 @@ def main() -> None:
     sub = df[df["date"] >= "2026-04-03"].copy()
     for col, lbl, clr, lw in [
         ("port_capstone_rwa_gross", "Capstone + Solana RWA Sweep (Gross: +8.32% CAGR)", "#0f766e", 2.2),
-        ("port_capstone_rwa_net_15bps", "Capstone + Solana RWA (Net 15 bps: +7.50% CAGR)", "#14b8a6", 1.8),
+        ("port_capstone_rwa_net_15bps", "Capstone + Solana RWA (Net 15 bps: +7.51% CAGR)", "#14b8a6", 1.8),
         ("port_capstone_tbill", "Capstone + U.S. T-Bills Only (^IRX: +6.64% CAGR)", "#2563eb", 1.6),
         ("bench_btc", "BTC Spot Buy & Hold (-42.24% CAGR)", "#dc2626", 1.2),
     ]:
@@ -228,7 +228,57 @@ def main() -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig4_stress_audit_and_fee_drag.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print("Generated 4 figures cleanly in figures/.")
+
+    # ------------------------------------------------------------------
+    # FIGURE 5: Margin-Encumbered Collateral Haircuts & 5-Way Causal Ablation
+    # ------------------------------------------------------------------
+    t8 = pd.read_csv(TAB_DIR / "table8_margin_haircuts_and_ablation.csv")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.7))
+
+    hc_vals = [0, 25, 40, 50]
+    es_full = [t8[t8["variant"].str.contains(f"Full 2,000d: Margin Haircut {h}%")]["excess_sharpe"].iloc[0] for h in hc_vals]
+    es_2026 = [t8[t8["variant"].str.contains(f"2026 RWA Era.*{h}%")]["excess_sharpe"].iloc[0] for h in hc_vals]
+    xh = np.arange(len(hc_vals))
+    wh = 0.34
+    ax1.bar(xh - wh/2, es_full, width=wh, color="#0f766e", edgecolor="black", linewidth=0.4, label="Full 2,000-Day Sample (Net 15 bps)")
+    ax1.bar(xh + wh/2, es_2026, width=wh, color="#2563eb", edgecolor="black", linewidth=0.4, label="2026 Institutional RWA Era (263d)")
+    for i, (vf, v26) in enumerate(zip(es_full, es_2026)):
+        ax1.text(i - wh/2, vf + 0.03, f"{vf:.2f}", ha="center", fontsize=8.3, fontweight="bold", color="#0f766e")
+        ax1.text(i + wh/2, v26 + 0.03, f"{v26:.2f}", ha="center", fontsize=8.3, fontweight="bold", color="#1d4ed8")
+    ax1.axhline(0.282, color="#dc2626", ls="--", lw=1.2, label="BTC Spot Buy & Hold ES (0.282)")
+    ax1.set_xticks(xh)
+    ax1.set_xticklabels([f"{h}% Locked\n(CEX @ 0%)" for h in hc_vals], fontsize=8.6)
+    ax1.set_ylabel("Net Excess Sharpe vs. 3M T-Bills")
+    ax1.set_ylim(0, 1.48)
+    ax1.set_title("A. Excess Sharpe Under Idle Margin Haircuts (0% -> 50%)", loc="left")
+    ax1.legend(loc="upper right", fontsize=8.0, frameon=True, facecolor="white")
+
+    ab_rows = [
+        ("Full Capstone (Net 15bp)", "Ablation Base: Full 4-Pillar Capstone"),
+        ("Drop VRP Sleeve", "Drop Pillar 1: No VRP"),
+        ("Drop Basis+JitoSOL", "Drop Pillar 2: No Basis/JitoSOL"),
+        ("Drop RWA -> T-Bills", "Drop Pillar 4: Replace RWA Sweep with U.S. T-Bills"),
+        ("Drop RWA -> 0% Cash", "Drop Pillar 4b: Replace RWA Sweep with 0% Idle"),
+    ]
+    ab_lbls = [a for a, _ in ab_rows]
+    ab_es = [t8[t8["variant"].str.contains(pat, regex=False)]["excess_sharpe"].iloc[0] for _, pat in ab_rows]
+    ab_cagr = [t8[t8["variant"].str.contains(pat, regex=False)]["cagr_pct"].iloc[0] for _, pat in ab_rows]
+    ya = np.arange(len(ab_lbls))
+    clrs_ab = ["#0f766e", "#64748b", "#d97706", "#2563eb", "#dc2626"]
+    ax2.barh(ya, ab_es, color=clrs_ab, height=0.55, edgecolor="black", linewidth=0.4)
+    for i, (esv, cg) in enumerate(zip(ab_es, ab_cagr)):
+        ax2.text(esv + 0.025, i, f"ES {esv:.3f} ({cg:.2f}% CAGR)", va="center", fontsize=8.0, fontweight="bold")
+    ax2.set_yticks(ya)
+    ax2.set_yticklabels(ab_lbls, fontsize=8.5)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 1.55)
+    ax2.set_xlabel("Net 15 bps Excess Sharpe (2,000 OOS Days)")
+    ax2.set_title("B. Leave-One-Out Causal Pillar Attribution", loc="left")
+
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig5_margin_haircuts_and_ablation.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print("Generated 5 figures cleanly in figures/.")
 
 
 if __name__ == "__main__":

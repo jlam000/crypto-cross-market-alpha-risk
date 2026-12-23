@@ -97,6 +97,34 @@ def fetch_binance_spot(symbol: str) -> pd.DataFrame:
     return df.drop_duplicates(subset=["date"]).sort_values("date")[["date", "symbol", "open", "high", "low", "close", "volume", "quote_vol"]]
 
 
+def fetch_binance_perp(symbol: str) -> pd.DataFrame:
+    """Fetch Binance USD-M Futures 1d klines (2021-03 .. 2026-12) for true MTM basis MTM P&L."""
+    rows = []
+    cur_start = START_MS
+    for _ in range(15):
+        r = SESS.get(
+            "https://fapi.binance.com/fapi/v1/klines",
+            params={"symbol": symbol, "interval": "1d", "startTime": cur_start, "endTime": END_MS, "limit": 1000},
+            timeout=20,
+        )
+        r.raise_for_status()
+        data = r.json()
+        if not data:
+            break
+        rows.extend(data)
+        last_open = int(data[-1][0])
+        if len(data) < 1000 or last_open >= END_MS:
+            break
+        cur_start = last_open + 86_400_000
+        time.sleep(0.06)
+    cols = ["open_time", "open", "high", "low", "close", "volume", "close_time", "quote_vol", "trades", "tb_base", "tb_quote", "ignore"]
+    df = pd.DataFrame(rows, columns=cols)
+    df["perp_close"] = df["close"].astype(float)
+    df["date"] = pd.to_datetime(df["open_time"], unit="ms", utc=True).dt.strftime("%Y-%m-%d")
+    df["symbol"] = symbol
+    return df.drop_duplicates(subset=["date"]).sort_values("date")[["date", "symbol", "perp_close"]]
+
+
 def fetch_binance_funding(symbol: str) -> pd.DataFrame:
     rows = []
     cur_start = START_MS
@@ -169,6 +197,10 @@ def main() -> None:
     spot_all.to_csv(RAW_DIR / "binance_spot_daily.csv", index=False)
     print(f"[OK] binance_spot_daily.csv: {len(spot_all)} rows ({spot_all['date'].min()} -> {spot_all['date'].max()})")
 
+    perp_all = pd.concat([fetch_binance_perp(s) for s in ["BTCUSDT", "ETHUSDT", "SOLUSDT"]], ignore_index=True)
+    perp_all.to_csv(RAW_DIR / "binance_perp_daily.csv", index=False)
+    print(f"[OK] binance_perp_daily.csv: {len(perp_all)} rows ({perp_all['date'].min()} -> {perp_all['date'].max()})")
+
     fund_all = pd.concat([fetch_binance_funding(s) for s in ["BTCUSDT", "ETHUSDT", "SOLUSDT"]], ignore_index=True)
     fund_all.to_csv(RAW_DIR / "binance_funding_daily.csv", index=False)
     print(f"[OK] binance_funding_daily.csv: {len(fund_all)} rows ({fund_all['date'].min()} -> {fund_all['date'].max()})")
@@ -179,7 +211,8 @@ def main() -> None:
 
     vix = fetch_yahoo_series("^VIX", "vix_close")
     irx = fetch_yahoo_series("^IRX", "tbill_3m_pct")
-    macro = pd.merge(vix, irx, on="date", how="outer").sort_values("date")
+    gspc = fetch_yahoo_series("^GSPC", "sp500_close")
+    macro = vix.merge(irx, on="date", how="outer").merge(gspc, on="date", how="outer").sort_values("date")
     macro.to_csv(RAW_DIR / "macro_vix_irx_daily.csv", index=False)
     print(f"[OK] macro_vix_irx_daily.csv: {len(macro)} rows ({macro['date'].min()} -> {macro['date'].max()})")
 

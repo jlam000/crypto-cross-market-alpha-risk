@@ -1,0 +1,9 @@
+test,variable,coef,se_hac5,t_hac5,p_hac5,r2,extra_info
+Crypto CAPM Alpha Only,Alpha (Ann. %),2.674,1.136,2.35,0.0186,0.3423,N=2000 | HLZ(|t|>3.0)=MARGINAL
+Crypto CAPM Alpha Only,ex_btc,0.0342,0.0032,10.81,0.0,0.3423,N=2000 | HLZ(|t|>3.0)=PASS
+Multi-Factor Macro Spanning (BTC + SP500 + VIX + IRX),Alpha (Ann. %),2.7503,1.1455,2.4,0.0163,0.3436,N=2000 | HLZ(|t|>3.0)=MARGINAL
+Multi-Factor Macro Spanning (BTC + SP500 + VIX + IRX),ex_btc,0.0337,0.0031,10.76,0.0,0.3436,N=2000 | HLZ(|t|>3.0)=PASS
+Multi-Factor Macro Spanning (BTC + SP500 + VIX + IRX),ex_sp,-0.0034,0.0084,-0.4,0.686,0.3436,N=2000 | HLZ(|t|>3.0)=MARGINAL
+Multi-Factor Macro Spanning (BTC + SP500 + VIX + IRX),d_vix,-0.0052,0.0046,-1.12,0.2614,0.3436,N=2000 | HLZ(|t|>3.0)=MARGINAL
+Multi-Factor Macro Spanning (BTC + SP500 + VIX + IRX),d_irx,-0.0538,0.1479,-0.36,0.716,0.3436,N=2000 | HLZ(|t|>3.0)=MARGINAL
+"Bailey-Lopez de Prado DSR (K=16 trials, T=2000)",PSR / DSR & SR*,0.8865,0.9918,1.21,0.1135,1.035,SR*ann=0.514 | skew=-0.16 | kurt=16.85

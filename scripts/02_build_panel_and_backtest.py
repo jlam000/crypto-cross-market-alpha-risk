@@ -102,6 +102,7 @@ def apply_weekly_rebalance(weights_df: pd.DataFrame, step: int = 7) -> pd.DataFr
 def build_panel() -> pd.DataFrame:
     dvol = pd.read_csv(RAW_DIR / "deribit_dvol_daily.csv")
     spot = pd.read_csv(RAW_DIR / "binance_spot_daily.csv")
+    perp = pd.read_csv(RAW_DIR / "binance_perp_daily.csv")
     fund = pd.read_csv(RAW_DIR / "binance_funding_daily.csv")
     dl = pd.read_csv(RAW_DIR / "defillama_yields_daily.csv")
     macro = pd.read_csv(RAW_DIR / "macro_vix_irx_daily.csv")
@@ -111,6 +112,12 @@ def build_panel() -> pd.DataFrame:
     )
     spot_ret = spot_px.pct_change().rename(
         columns={"btc_close": "ret_btc", "eth_close": "ret_eth", "sol_close": "ret_sol"}
+    )
+    perp_px = perp.pivot(index="date", columns="symbol", values="perp_close").rename(
+        columns={"BTCUSDT": "btc_perp", "ETHUSDT": "eth_perp", "SOLUSDT": "sol_perp"}
+    )
+    perp_ret = perp_px.pct_change().rename(
+        columns={"btc_perp": "pret_btc", "eth_perp": "pret_eth", "sol_perp": "pret_sol"}
     )
     dvol_p = dvol.pivot(index="date", columns="asset", values="dvol_close").rename(
         columns={"BTC": "dvol_btc", "ETH": "dvol_eth"}
@@ -127,14 +134,23 @@ def build_panel() -> pd.DataFrame:
             "onyc": "onyc_apy",
         }
     )
-    macro_p = macro.set_index("date")[["vix_close", "tbill_3m_pct"]]
+    macro_p = macro.set_index("date")[["vix_close", "tbill_3m_pct", "sp500_close"]]
 
-    df = spot_px.join(spot_ret).join(dvol_p).join(fund_p).join(dl_p).join(macro_p).sort_index()
+    df = spot_px.join(spot_ret).join(perp_px).join(perp_ret).join(dvol_p).join(fund_p).join(dl_p).join(macro_p).sort_index()
     df = df.loc[df.index <= END_DATE].copy()
+    # Mark equity trading days & causal equity returns for spanning analysis
+    sp_only = macro_p["sp500_close"].dropna()
+    sp_ret = np.log(sp_only / sp_only.shift(1))
+    df["ret_sp500"] = sp_ret.reindex(df.index).fillna(0.0)
+    df["is_eq_day"] = macro_p["sp500_close"].notna().reindex(df.index).fillna(False).astype(float)
 
     # Causal forward-fill only (no future fill / backfill)
-    for col in ["vix_close", "tbill_3m_pct", "dvol_btc", "dvol_eth", "jitosol_apy", "kamino_usdc_apy", "save_usdc_apy", "usdy_apy", "onyc_apy"]:
+    for col in ["vix_close", "tbill_3m_pct", "sp500_close", "dvol_btc", "dvol_eth", "jitosol_apy", "kamino_usdc_apy", "save_usdc_apy", "usdy_apy", "onyc_apy"]:
         df[col] = df[col].ffill()
+
+    # Exact daily spot-vs-perp MTM spread return for long spot + short perp
+    for a in ["btc", "eth", "sol"]:
+        df[f"mtm_basis_{a}"] = (df[f"ret_{a}"] - df[f"pret_{a}"]).fillna(0.0)
 
     for a in ["btc", "eth", "sol"]:
         r = df[f"ret_{a}"]
@@ -194,11 +210,14 @@ def build_panel() -> pd.DataFrame:
     df["sleeve_vrp_filtered"] = df["vrp_mult"] * df["sleeve_vrp_static"] + (1.0 - df["vrp_mult"]) * df["rwa_sweep_daily"]
 
     # ------------------------------------------------------------------
-    # 2. SLEEVE 2: PERP BASIS & STAKING-ADJUSTED SOL CARRY
-    # Note: adds realistic daily spot-perp mark-to-market basis jitter proxy
-    # proportional to cross-day funding volatility (0.5 * d_funding_30d) so basis risk is not artifically zero
+    # 2. SLEEVE 2: PERP BASIS & STAKING-ADJUSTED SOL CARRY (TRUE DAILY MTM BASIS!)
+    # Combines daily 8h perp funding + exact daily Binance Futures vs Spot mark-to-market basis moves
     # ------------------------------------------------------------------
-    df["sleeve_basis_unstaked"] = (df["fund_btc_d"] + df["fund_eth_d"] + df["fund_sol_d"]) / 3.0
+    df["sleeve_basis_unstaked"] = (
+        (df["fund_btc_d"] + df["mtm_basis_btc"])
+        + (df["fund_eth_d"] + df["mtm_basis_eth"])
+        + (df["fund_sol_d"] + df["mtm_basis_sol"])
+    ) / 3.0
 
     # Causal 14-day smoothed gating vs dynamic T-Bill + 150 bps execution hurdle
     hurdle_ann = df["tbill_3m_pct"].shift(1).fillna(2.0) + 1.50
@@ -210,9 +229,9 @@ def build_panel() -> pd.DataFrame:
     w_bf_eth = (eth_f14 > hurdle_ann).astype(float)
     w_bf_sol = (sol_f14 > hurdle_ann).astype(float)
 
-    leg_btc = w_bf_btc * df["fund_btc_d"] + (1.0 - w_bf_btc) * df["rwa_sweep_daily"]
-    leg_eth = w_bf_eth * df["fund_eth_d"] + (1.0 - w_bf_eth) * df["rwa_sweep_daily"]
-    leg_sol = w_bf_sol * (df["fund_sol_d"] + df["jito_daily"]) + (1.0 - w_bf_sol) * df["rwa_sweep_daily"]
+    leg_btc = w_bf_btc * (df["fund_btc_d"] + df["mtm_basis_btc"]) + (1.0 - w_bf_btc) * df["rwa_sweep_daily"]
+    leg_eth = w_bf_eth * (df["fund_eth_d"] + df["mtm_basis_eth"]) + (1.0 - w_bf_eth) * df["rwa_sweep_daily"]
+    leg_sol = w_bf_sol * (df["fund_sol_d"] + df["jito_daily"] + df["mtm_basis_sol"]) + (1.0 - w_bf_sol) * df["rwa_sweep_daily"]
     df["w_bf_btc"], df["w_bf_eth"], df["w_bf_sol"] = w_bf_btc, w_bf_eth, w_bf_sol
     df["basis_active_frac"] = (w_bf_btc + w_bf_eth + w_bf_sol) / 3.0
     df["sleeve_basis_dynamic"] = (leg_btc + leg_eth + leg_sol) / 3.0
@@ -296,15 +315,14 @@ def build_panel() -> pd.DataFrame:
     def eval_port_from_eff(eff: pd.DataFrame, cash_ret: pd.Series) -> tuple[pd.Series, pd.Series]:
         port_ret = (
             eff["eff_vrp"] * oos["sleeve_vrp_static"]
-            + eff["eff_bas_btc"] * oos["fund_btc_d"]
-            + eff["eff_bas_eth"] * oos["fund_eth_d"]
-            + eff["eff_bas_sol"] * (oos["fund_sol_d"] + oos["jito_daily"])
+            + eff["eff_bas_btc"] * (oos["fund_btc_d"] + oos["mtm_basis_btc"])
+            + eff["eff_bas_eth"] * (oos["fund_eth_d"] + oos["mtm_basis_eth"])
+            + eff["eff_bas_sol"] * (oos["fund_sol_d"] + oos["jito_daily"] + oos["mtm_basis_sol"])
             + eff["eff_tr_btc"] * oos["ret_btc"]
             + eff["eff_tr_eth"] * oos["ret_eth"]
             + eff["eff_tr_sol"] * oos["ret_sol"]
             + eff["eff_cash_rwa"] * cash_ret
         )
-        # Exact leg-level one-way turnover = 0.5 * sum(|Delta eff_i|) across traded legs
         traded_cols = [c for c in eff.columns if c != "eff_cash_rwa"]
         to = eff[traded_cols].diff().abs().sum(axis=1).fillna(0.0) * 0.5
         return port_ret, to
