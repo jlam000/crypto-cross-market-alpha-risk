@@ -275,6 +275,23 @@ Three institutional portfolio conclusions stand out from Table 9, Table 9b, and 
 
 ---
 
+### 3.7 Eight-Pillar Master Institutional Blueprint: Synthetic-Dollar Carry (Paper #16) & Pendle PT Fixed-Income Lock-In (Paper #19)
+
+Extending the Six-Pillar Capstone across the `765`-day common live overlap (`2024-11-14 .. 2026-12-21`, during which `BTC` compounded `-28.57%/yr` with a `-65.75%` MaxDD) by adding **Pillar 7 (`Paper #16 Carry-Gated 3x sUSDe/Aave Loop`, net `15 bp`)** and **Pillar 8 (`Paper #19 Causal Pendle PT Fixed-Income Lock-In`, net `20–25 bp`)** at a `65% / 15% / 20%` strategic blend confirms near-zero correlation (`+0.000` to `-0.012` vs. 6-Pillar) and large unspanned HAC-10 alphas (`+2.21%/yr` `t=+1.90` for P16; `+4.21%/yr` `t=+6.45` for P19 Switcher; `+6.53%/yr` `t=+10.07` for P19 Dollar PT Roll):
+
+| Eight-Pillar Blueprint (`2024-11-14 .. 2026-12-21`, `N = 765d`) | CAGR (%) | Vol (%) | Excess Sharpe | Max DD (%) | Boot $p$ vs. 6P | 2026 CAGR (%) | 2026 ES |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1. Buy-and-Hold `BTC` Spot | -28.57 | 45.65 | -0.593 | -65.75 | — | -50.32 | -1.237 |
+| 2. 4-Pillar Capstone Core (Net `15bp`) | 4.22 | 3.09 | 0.081 | -3.36 | 0.9985 | 3.18 | -0.187 |
+| 3. 6-Pillar Capstone (`+P14 CLMM +P15 EuroUSD`) | 5.42 | 2.51 | 0.547 | -2.59 | — | 4.16 | 0.136 |
+| **7. 8-Pillar Conservative (`6P + P16 + P19 Switcher`)** | **6.17** | **1.65** | **1.255** | **-1.58** | **0.0000** | 4.14 | 0.188 |
+| **8. 8-Pillar Master Frontier (`6P + P16 + P19 Dollar PT`)** | **6.66** | **1.64** | **1.538** | **-1.51** | **0.0000** | **5.20** | **0.804** |
+| 9. 8-Pillar Master (`25%` Zero-Yield Margin Haircut) | 4.96 | 1.23 | **0.740** | **-1.14** | 0.1138 | 3.88 | 0.041 |
+
+![Eight-Pillar Master Capstone Evolution](../figures/fig7_eight_pillar_master_blueprint.png)
+
+---
+
 ## 4. Methodological Caveats and Implementation Risks
 
 1. **Perpetual Funding Accrual vs. Intraday Basis MTM:** Our daily perp carry series sums realized 8-hour funding payments cleanly without modeling temporary intraday futures-vs-spot basis widening during flash wicks, which increases live margin maintenance requirements even when funding eventually reverts.

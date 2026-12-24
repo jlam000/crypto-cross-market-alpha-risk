@@ -1,0 +1,10 @@
+portfolio,n_days,cagr_pct,ann_vol_pct,excess_sharpe,max_dd_pct,psr,dsr_k26,boot_p_vs_6p,boot_p_vs_4p,cagr_2026_pct,es_2026,maxdd_2026_pct
+1. Buy-and-Hold BTC Spot,765,-28.57,45.65,-0.593,-65.75,0.1946,0.002,,,-50.32,-1.237,-55.96
+"2. 4-Pillar Capstone (VRP+Basis+Trend+RWA, Net 15bp)",765,4.22,3.09,0.081,-3.36,0.5466,0.029,0.9985,,3.18,-0.187,-3.36
+3. 6-Pillar Capstone (+P14 CLMM +P15 Eurodollar),765,5.42,2.51,0.547,-2.59,0.7851,0.1115,,0.0015,4.16,0.136,-2.59
+4. Pillar 7 Standalone: P16 Carry-Gated 3x sUSDe,765,6.35,0.95,2.341,-0.45,0.9976,0.8737,0.0995,0.0563,4.44,20.257,0.0
+5. Pillar 8a Standalone: P19 Pendle PT Switcher,765,8.46,0.48,8.886,-0.19,1.0,1.0,0.0,0.0,3.83,-0.01,-0.19
+6. Pillar 8b Standalone: P19 Top-3 Dollar PT Roll,765,11.0,0.6,10.919,-0.24,1.0,1.0,0.0,0.0,9.21,9.969,-0.24
+7. 8-Pillar Conservative (6P + P16 + P19 Switcher),765,6.17,1.65,1.255,-1.58,0.9644,0.4227,0.0,0.0,4.14,0.188,-1.58
+8. 8-Pillar Master Frontier (6P + P16 + P19 Dollar PT),765,6.66,1.64,1.538,-1.51,0.9862,0.5836,0.0,0.0,5.2,0.804,-1.51
+9. 8-Pillar Master (25% Zero-Yield Margin Haircut),765,4.96,1.23,0.74,-1.14,0.8573,0.1738,0.1138,0.0025,3.88,0.041,-1.14

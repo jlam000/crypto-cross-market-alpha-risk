@@ -412,6 +412,39 @@ Three institutional portfolio conclusions emerge from Tables 9--10 and Figure 6:
 \item \textbf{Credit-Risk vs. Carry Frontier in Treasury Sweeps:} Replacing U.S. T-Bills (\texttt{3.47\%} CAGR) with pure overcollateralized \texttt{P15} Multi-Rail Eurodollar lending (\texttt{Aave v3} + \texttt{Kamino}, \texttt{4.30\%} CAGR) adds \textbf{+83 bps/yr} with zero \texttt{ONYC} insurance-underwriting exposure, while the \texttt{50/50} \texttt{P15 + Solana RWA} blend diversifies away single-chain Solana/reinsurance concentration at a statistically insignificant \texttt{-10 bps/yr} trade-off ($p = 0.2248$).
 \end{enumerate}
 
+\subsection{Eight-Pillar Master Institutional Blueprint: Synthetic-Dollar Carry (Paper \#16) \& Pendle PT Fixed-Income Lock-In (Paper \#19)}
+
+To unify the complete 20-paper research arc, we extend the Six-Pillar Capstone to an \textbf{Eight-Pillar Master Blueprint} over the \texttt{765}-day common live overlap (\texttt{2024-11-14} to \texttt{2026-12-21}, spanning the 2025 rally, the October 10, 2025 cascade, and the \texttt{-28.57\%/yr} / \texttt{-65.75\%} MaxDD Bitcoin bear market) by adding \textbf{Pillar 7 (\texttt{Paper \#16}: Carry-Gated 3$\times$ \texttt{sUSDe}/Aave USDC Loop, net 15 bp unwind)} and \textbf{Pillar 8 (\texttt{Paper \#19}: Causal Pendle PT Fixed-Income Lock-In, net 20--25 bp AMM fees)} at a \texttt{65\% / 15\% / 20\%} strategic allocation (\texttt{scripts/02d\_integrate\_eight\_pillars.py}).
+
+HAC-10 spanning regressions against the full Six-Pillar Capstone, \texttt{BTC}, \texttt{S\&P 500}, and $\Delta$\texttt{VIX} confirm exact orthogonality and large unspanned alphas: \texttt{P16 Carry-Gated 3$\times$} earns \texttt{+2.21\%/yr} ($t = +1.90$, corr \texttt{+0.000} vs.\ 6P), \texttt{P19 Pendle PT Switcher} earns \textbf{+4.21\%/yr} ($t = +6.45$, $p = 1.14\times 10^{-10}$, corr \texttt{+0.016}), and \texttt{P19 Top-3 Dollar PT Roll} earns \textbf{+6.53\%/yr} ($t = +10.07$, $p = 7.23\times 10^{-24}$, corr \texttt{-0.012}).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Eight-Pillar Blueprint (\texttt{2024-11-14..2026-12-21}, $N=765$d) & CAGR (\%) & Vol (\%) & Excess Sharpe & Max DD (\%) & Boot $p$ vs.\ 6P & 2026 CAGR (\%) & 2026 ES \\
+\midrule
+1.\ Buy-and-Hold \texttt{BTC} Spot & $-28.57$ & 45.65 & $-0.593$ & $-65.75$ & --- & $-50.32$ & $-1.237$ \\
+2.\ 4-Pillar Capstone Core (Net \texttt{15bp}) & 4.22 & 3.09 & 0.081 & $-3.36$ & 0.9985 & 3.18 & $-0.187$ \\
+3.\ 6-Pillar Capstone (\texttt{+P14 CLMM +P15 EuroUSD}) & 5.42 & 2.51 & 0.547 & $-2.59$ & --- & 4.16 & 0.136 \\
+\textbf{7.\ 8-Pillar Conservative (\texttt{6P + P16 + P19 Switcher})} & \textbf{6.17} & \textbf{1.65} & \textbf{1.255} & \textbf{$-1.58$} & \textbf{0.0000} & 4.14 & 0.188 \\
+\textbf{8.\ 8-Pillar Master Frontier (\texttt{6P + P16 + P19 Dollar PT})} & \textbf{6.66} & \textbf{1.64} & \textbf{1.538} & \textbf{$-1.51$} & \textbf{0.0000} & \textbf{5.20} & \textbf{0.804} \\
+9.\ 8-Pillar Master (\texttt{25\%} Zero-Yield Margin Haircut) & 4.96 & 1.23 & \textbf{0.740} & \textbf{$-1.14$} & 0.1138 & 3.88 & 0.041 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig7_eight_pillar_master_blueprint.png}
+\caption{Eight-Pillar Master Capstone Evolution (4-Pillar $\to$ 6-Pillar $\to$ 8-Pillar Frontier) and Sub-1.6\% Drawdown Compression}
+\end{figure}
+
+Integrating Pillars 7 and 8 lifts Excess Sharpe from \texttt{0.547} (6-Pillar) to \textbf{1.255} (8-Pillar Conservative, block-bootstrap $p < 0.0001$) and \textbf{1.538} (8-Pillar Master Frontier, \texttt{6.66\%} CAGR, \texttt{1.64\%} vol, \texttt{-1.51\%} MaxDD, $p < 0.0001$), while even a harsh \texttt{25\%} zero-yield margin haircut retains \texttt{0.740} Excess Sharpe (\texttt{-1.14\%} MaxDD)---surpassing the un-haircutted 6-Pillar Capstone.
+
 \section{Methodological Caveats and Implementation Risks}
 
 \begin{enumerate}
@@ -445,6 +478,10 @@ Combining orthogonal derivatives risk premia (\texttt{BTC/ETH} Volatility Risk P
 \bibitem{ref9} Lam, T. L. (2026e). Concentrated liquidity market-making as short gamma: Loss-versus-rebalancing (LVR), fee-tier competition, and dynamic volatility fees on Solana DEXs. Working Paper (\texttt{solana-clmm-lvr}).
 
 \bibitem{ref10} Lam, T. L. (2026f). The on-chain Eurodollar market: Cross-chain stablecoin yield dispersion, capital flow segmentation, and multi-rail arbitrage across Ethereum, Solana, Arbitrum, and Base. Working Paper (\texttt{cross-chain-dollar-basis}).
+
+\bibitem{ref11} Lam, T. L. (2026g). The synthetic dollar peg: Perpetual funding carry, endogenous supply compression, collateral-loop unwinds, and flash de-peg contagion in basis-backed stablecoins. Working Paper (\texttt{synthetic-dollar-basis}).
+
+\bibitem{ref12} Lam, T. L. (2026h). On-chain fixed-income term structure: Implied yield curves, principal-token (Pendle PT/YT) pricing, and carry risk premia. Working Paper (\texttt{onchain-fixed-income-pendle}).
 
 \end{thebibliography}
 

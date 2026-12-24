@@ -80,6 +80,19 @@ def test_six_pillar_p14_p15_extension():
     assert c26["excess_sharpe"] > 1.50 and abs(c26["max_dd_pct"]) < 1.10
 
 
+def test_eight_pillar_master_blueprint():
+    p8 = pd.read_csv(ROOT / "data" / "processed" / "capstone_8pillar_panel.csv")
+    t10 = pd.read_csv(ROOT / "data" / "tables" / "table10_eight_pillar_master_blueprint.csv")
+    assert len(p8) >= 750
+    p6_row = t10[t10["portfolio"].str.startswith("3. 6-Pillar")].iloc[0]
+    p8_cons = t10[t10["portfolio"].str.startswith("7. 8-Pillar Conservative")].iloc[0]
+    p8_mast = t10[t10["portfolio"].str.startswith("8. 8-Pillar Master")].iloc[0]
+    assert p8_cons["excess_sharpe"] > p6_row["excess_sharpe"] + 0.50
+    assert p8_mast["excess_sharpe"] > 1.40
+    assert p8_mast["boot_p_vs_6p"] < 0.01
+    assert abs(p8_mast["max_dd_pct"]) < abs(p6_row["max_dd_pct"])
+
+
 def test_deliverables_present():
     for fname in [
         "fig1_cumulative_wealth_drawdown.png",
@@ -88,6 +101,7 @@ def test_deliverables_present():
         "fig4_stress_audit_and_fee_drag.png",
         "fig5_margin_haircuts_and_ablation.png",
         "fig6_p14_p15_extension.png",
+        "fig7_eight_pillar_master_blueprint.png",
     ]:
         p = ROOT / "figures" / fname
         assert p.exists() and p.stat().st_size > 40_000
