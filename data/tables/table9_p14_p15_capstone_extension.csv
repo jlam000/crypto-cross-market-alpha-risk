@@ -1,0 +1,19 @@
+section,variant,n_days,cagr_pct,ann_vol_pct,excess_sharpe,total_sharpe,max_dd_pct,cvar99_pct,psr,dsr_k22,boot_delta_es_vs_4p,boot_p_vs_4p
+A_Spanning_vs_4Pillar,Spanning: P14 Orca SOL Vol-Gated CLMM vs 4-Pillar+Macro,1016,6.54,0.0062,2.93,0.00334,0.004,0.0028,,,,
+A_Spanning_vs_4Pillar,Spanning: P14 Composite (SOL+CPMM+cbBTC) vs 4-Pillar+Macro,1016,10.54,0.0165,5.2,0.0,-0.03,0.0066,,,,
+A_Spanning_vs_4Pillar,Spanning: P15 4-Rail Eurodollar ($100k) vs 4-Pillar+Macro,1016,1.66,0.0027,4.71,0.0,0.002,-0.0001,,,,
+B_Full_1016d,BTC Spot Buy & Hold (2024-03..2026-12),1016,-14.18,47.74,-0.17,-0.082,-65.44,-8.73,0.3888,0.0131,-0.253,0.618
+B_Full_1016d,Baseline 4-Pillar Capstone + T-Bill Cash (Net 15bp),1016,3.47,3.09,-0.238,1.121,-3.26,-0.64,0.3461,0.0098,-0.321,0.0
+B_Full_1016d,Baseline 4-Pillar Capstone + Solana RWA (Net 15bp),1016,4.5,3.09,0.083,1.441,-3.36,-0.64,0.5552,0.0357,0.0,
+B_Full_1016d,5-Pillar A1: Capstone + P15 Eurodollar Cash (100%),1016,4.3,3.09,0.021,1.377,-3.31,-0.64,0.514,0.0283,-0.062,0.2248
+B_Full_1016d,5-Pillar A2: Capstone + P15 Eurodollar/RWA 50/50,1016,4.4,3.09,0.052,1.41,-3.33,-0.64,0.5346,0.0318,-0.031,0.2248
+B_Full_1016d,5-Pillar B: Capstone + 20% P14 Vol-Gated SOL CLMM,1016,5.86,2.54,0.604,2.257,-2.65,-0.53,0.8422,0.1761,0.521,0.0138
+B_Full_1016d,6-Pillar Capstone (P14 SOL Vol-Gate + P15 Eurodollar),1016,5.78,2.54,0.574,2.226,-2.64,-0.53,0.8297,0.1633,0.49,0.02
+B_Full_1016d,6-Pillar Capstone (P14 Composite + P15 Eurodollar),1016,6.62,2.53,0.886,2.544,-2.59,-0.52,0.9293,0.3223,0.803,0.0003
+B_Full_1016d,6-Pillar Capstone (25% Locked CEX Margin Haircut),1016,5.03,2.53,0.294,1.954,-2.71,-0.52,0.688,0.0736,0.211,0.245
+C_2026_Bear_Era,2026 Era: BTC Spot Buy & Hold,263,-42.24,45.86,-1.048,-0.964,-50.27,-10.4,0.1836,0.002,,
+C_2026_Bear_Era,2026 Era: Baseline 4-Pillar Capstone + RWA (Net 15bp),263,7.51,2.73,1.262,2.662,-1.3,-0.38,0.8628,0.1873,,
+C_2026_Bear_Era,2026 Era: 5-Pillar + P15 Eurodollar/RWA Blend,263,6.77,2.74,1.008,2.406,-1.36,-0.39,0.8078,0.1348,,
+C_2026_Bear_Era,2026 Era: 6-Pillar Capstone (P14 SOL + P15 Eurodollar),263,7.09,2.17,1.405,3.166,-1.02,-0.32,0.8853,0.225,,
+C_2026_Bear_Era,2026 Era: 6-Pillar Capstone (P14 Composite + P15),263,7.81,2.19,1.698,3.447,-0.95,-0.3,0.9291,0.3049,,
+C_2026_Bear_Era,2026 Era: 6-Pillar Capstone (25% Margin Haircut),263,6.38,2.19,1.09,2.839,-1.05,-0.3,0.8257,0.1514,,

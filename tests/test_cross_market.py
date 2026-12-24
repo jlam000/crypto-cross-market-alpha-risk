@@ -56,6 +56,30 @@ def test_tables_and_monotonic_dominance():
     assert wk["ann_turnover_pct"] < dl["ann_turnover_pct"] * 0.65
 
 
+def test_six_pillar_p14_p15_extension():
+    p6 = pd.read_csv(ROOT / "data" / "processed" / "capstone_6pillar_panel.csv")
+    t9 = pd.read_csv(ROOT / "data" / "tables" / "table9_p14_p15_capstone_extension.csv")
+    t9b = pd.read_csv(ROOT / "data" / "tables" / "table9b_six_sleeve_correlations.csv", index_col=0)
+
+    assert len(p6) >= 1000
+    assert len(t9) >= 17
+    assert t9b.shape == (6, 6)
+    # Spanning alpha: Paper #14 Composite and Paper #15 Eurodollar both deliver significant positive HAC alpha over 4-Pillar + Macro
+    span_p14 = t9[t9["variant"].str.contains("Spanning: P14 Composite")].iloc[0]
+    span_p15 = t9[t9["variant"].str.contains("Spanning: P15 4-Rail")].iloc[0]
+    assert span_p14["cagr_pct"] > 5.0 and span_p14["excess_sharpe"] > 3.0
+    assert span_p15["cagr_pct"] > 1.0 and span_p15["excess_sharpe"] > 3.0
+    # Six-pillar composite beats 4-pillar baseline with block-bootstrap p < 0.01 and lower drawdown
+    b4 = t9[(t9["section"] == "B_Full_1016d") & (t9["variant"].str.contains("Solana RWA"))].iloc[0]
+    c6 = t9[(t9["section"] == "B_Full_1016d") & (t9["variant"].str.contains("P14 Composite"))].iloc[0]
+    assert c6["excess_sharpe"] > b4["excess_sharpe"] + 0.50
+    assert c6["boot_p_vs_4p"] < 0.01
+    assert abs(c6["max_dd_pct"]) < abs(b4["max_dd_pct"])
+    # 2026 bear era 6-pillar keeps drawdown sub-1.1% and Excess Sharpe > 1.5
+    c26 = t9[(t9["section"] == "C_2026_Bear_Era") & (t9["variant"].str.contains("P14 Composite"))].iloc[0]
+    assert c26["excess_sharpe"] > 1.50 and abs(c26["max_dd_pct"]) < 1.10
+
+
 def test_deliverables_present():
     for fname in [
         "fig1_cumulative_wealth_drawdown.png",
@@ -63,6 +87,7 @@ def test_deliverables_present():
         "fig3_rwa_cash_sweep_regime.png",
         "fig4_stress_audit_and_fee_drag.png",
         "fig5_margin_haircuts_and_ablation.png",
+        "fig6_p14_p15_extension.png",
     ]:
         p = ROOT / "figures" / fname
         assert p.exists() and p.stat().st_size > 40_000

@@ -4,13 +4,13 @@
 *Independent Researcher, Hong Kong*  
 *Repository:* [https://github.com/jlam000/crypto-cross-market-alpha-risk](https://github.com/jlam000/crypto-cross-market-alpha-risk)  
 *JEL Classification:* G11, G12, G13, G23  
-*Date:* December 22, 2026
+*Date:* December 24, 2026
 
 ---
 
 ## Abstract
 
-Unhedged digital-asset portfolios expose allocators to extreme crash convexity ($-76.63\%$ to $-85.46\%$ maximum drawdowns across July 2021–December 2026), while naive multi-strategy crypto carry sleeves still suffer severe unwinds when perpetual funding turns negative, spot–perp basis diverges mark-to-market (`MTM`), or implied volatility spikes. We construct and test a unified, strictly causal ($t-1$ signal) walk-forward factor allocation and tail-risk budgeting engine across 2,000 out-of-sample days (July 1, 2021 to December 21, 2026), integrating four cross-market mechanisms with **full daily Binance Futures vs. Spot MTM basis risk**: (1) regime-filtered short 30-day crypto variance risk premia (`BTC`/`ETH` Deribit `DVOL`), (2) MTM staking-adjusted perpetual basis carry (`BTC`, `ETH`, and `JitoSOL`-staked `SOL`), (3) perpetual-crowding and negative-semivariance gated volatility-targeted trend, and (4) a zero-backfill point-in-time Solana RWA and DeFi USD cash-management sweep (`^IRX`, `Save USDC`, `Kamino USDC`, `Ondo USDY`, `OnRe ONYC`). Across 2,000 days, the bounded equal-risk-contribution Capstone portfolio with Solana RWA sweep achieves a net 15 bps compound annual growth rate (CAGR) of **6.96%** (`7.75%` gross) at **3.07%** annualized volatility, raising the **Excess Sharpe ratio over 3-month U.S. T-Bills (`^IRX`) from 0.282 (`BTC`) and 0.396 (`Equal-Weight Crypto`) to 1.035 net (1.277 gross; stationary block-bootstrap $p = 0.0195$ vs. unfiltered carry; `PSR = 0.992`, Deflated Sharpe `0.887` across 16 trials)** while cutting maximum drawdown from **$-76.63\%$ to $-3.36\%$** and daily 99% Expected Shortfall from **$-10.35\%$ to $-0.71\%$**. Multi-factor spanning regressions confirm **`+2.75%` annualized HAC alpha ($t = 2.40, p = 0.0163$)** with zero loading on S&P 500 ($t = -0.40$), `^VIX` ($t = -1.12$), or `^IRX` ($t = -0.36$). Crucially, during the 263-day 2026 bear market (`BTC -42.24%` annualized), the Capstone RWA portfolio delivers **+7.51% net CAGR (`1.262` Excess Sharpe)** at **-1.30% maximum drawdown**—and remains cleanly profitable (`0.692–0.821` Excess Sharpe) even when `25%–40%` of capital is locked in zero-yield centralized exchange margin haircuts.
+Unhedged digital-asset portfolios expose allocators to extreme crash convexity ($-76.63\%$ to $-85.46\%$ maximum drawdowns across July 2021–December 2026), while naive multi-strategy crypto carry sleeves still suffer severe unwinds when perpetual funding turns negative, spot–perp basis diverges mark-to-market (`MTM`), or implied volatility spikes. We construct and test a unified, strictly causal ($t-1$ signal) walk-forward factor allocation and tail-risk budgeting engine across 2,000 out-of-sample days (July 1, 2021 to December 21, 2026), integrating four core cross-market mechanisms with **full daily Binance Futures vs. Spot MTM basis risk**: (1) regime-filtered short 30-day crypto variance risk premia (`BTC`/`ETH` Deribit `DVOL`), (2) MTM staking-adjusted perpetual basis carry (`BTC`, `ETH`, and `JitoSOL`-staked `SOL`), (3) perpetual-crowding and negative-semivariance gated volatility-targeted trend, and (4) a zero-backfill point-in-time Solana RWA and DeFi USD cash-management sweep (`^IRX`, `Save USDC`, `Kamino USDC`, `Ondo USDY`, `OnRe ONYC`). Across 2,000 days, the bounded equal-risk-contribution 4-pillar Capstone portfolio with Solana RWA sweep achieves a net 15 bps compound annual growth rate (CAGR) of **6.96%** (`7.75%` gross) at **3.07%** annualized volatility, raising the **Excess Sharpe ratio over 3-month U.S. T-Bills (`^IRX`) from 0.282 (`BTC`) and 0.396 (`Equal-Weight Crypto`) to 1.035 net (1.277 gross; stationary block-bootstrap $p = 0.0195$ vs. unfiltered carry; `PSR = 0.992`, Deflated Sharpe `0.887` across 16 trials)** while cutting maximum drawdown from **$-76.63\%$ to $-3.36\%$** and daily 99% Expected Shortfall from **$-10.35\%$ to $-0.71\%$**. Multi-factor spanning regressions confirm **`+2.75%` annualized HAC alpha ($t = 2.40, p = 0.0163$)** with zero loading on S&P 500 ($t = -0.40$), `^VIX` ($t = -1.12$), or `^IRX` ($t = -0.36$). Extending the engine to a **Six-Pillar architecture** over the 1,016-day common out-of-sample window (`2024-03-11` to `2026-12-21`) by adding (5) volatility-gated delta-hedged Solana CLMM/CPMM liquidity provisioning (`Paper #14`, unspanned HAC-10 alpha `+10.54%/yr`, $t = +5.20$, pairwise correlation $\le 0.20$ with all existing sleeves) and (6) hysteresis-gated 4-rail cross-chain Eurodollar treasury rotation net of live Across/deBridge relay fees (`Paper #15`, unspanned alpha `+1.66%/yr`, $t = +4.71$) lifts 1,016-day CAGR from `4.50%` to **`6.62%`**, compresses volatility from `3.09%` to **`2.53%`**, improves Excess Sharpe from `0.083` to **`0.886`** ($\Delta\text{ES} = +0.803$, Politis–Romano block-bootstrap $p = 0.0003$), and trims MaxDD to **`-2.59%`** (`-0.95%` MaxDD and **`1.698` Excess Sharpe** during the `-42.24%` 2026 Bitcoin contraction—while remaining solidly profitable at `1.090` Excess Sharpe under a `25%` locked CEX margin haircut).
 
 **Keywords:** Cross-Market Factor Investing, Risk Budgeting, Variance Risk Premium, Perpetual Funding Carry, Liquid Staking CIP, Crowding Tail Risk, Tokenized Real-World Assets (RWA), Solana
 
@@ -230,6 +230,51 @@ Finally, Table 6 tests whether results depend on tuned hyperparameters by evalua
 
 ---
 
+### 3.6 Six-Pillar Capstone Extension: Solana CLMM Short-Gamma (Paper #14) & Multi-Rail Eurodollar Rotation (Paper #15)
+
+Two subsequent companion studies isolate structural DeFi risk premia that sit outside centralized derivatives exchanges and single-chain Solana RWA reserves: **Paper #14 (`solana-clmm-lvr`)** models concentrated liquidity market-making on Orca and Raydium as delta-hedged short gamma exposed to Loss-Versus-Rebalancing (LVR), demonstrating that while always-on `SOL` CLMMs bleed negative net returns, volatility-gated delta-hedged `SOL` CLMMs, delta-hedged Raydium `25 bp` CPMMs, and `cbBTC` CLMMs earn high orthogonal fee alpha net of `5 bps` perpetual hedge costs; **Paper #15 (`cross-chain-dollar-basis`)** documents persistent cross-VM stablecoin money-market dispersion (`SOL Kamino − ETH Aave +157.5 bps`, $t = +4.69$) and constructs a hysteresis-gated 4-rail Eurodollar treasury rotator (`Ethereum`, `Arbitrum`, `Base`, `Solana`) net of live `Across V3` and `deBridge DLN` bridge fees.
+
+We integrate both realized net equity curves strictly out-of-sample (zero backfilling) across the `1,016`-day common live window (`2024-03-11` to `2026-12-21`, during which `BTC` compounded at `-14.18%/yr` with a `-65.44%` drawdown). For Pillar 5 (`P14`), we evaluate both the single-pool `Orca SOL Vol-Gated DH ±20%` sleeve and a zero-backfill `P14 Composite` (`100%` Orca SOL Vol-Gate prior to January 24, 2025, transitioning to equal-weight `Orca SOL Vol-Gate + Raydium CPMM 25bp DH + Orca cbBTC DH ±20%` once all three live feeds exist) at a `20%` portfolio risk budget alongside `80%` Capstone core. For Pillar 6 (`P15`), we test upgrading Capstone's idle cash sweep (`eff_cash_rwa`) either `100%` into the `P15` 4-rail overcollateralized lending rotator (`Aave v3` + `Kamino`, eliminating `ONYC` reinsurance underwriting risk) or via a `50/50` multi-chain `P15 Eurodollar + Solana RWA` reserve blend.
+
+| Panel / Specification (`2024-03-11 .. 2026-12-21`, `N = 1,016` / `2026` `N = 263`) | Days | CAGR / $\alpha$ (%) | Vol / $R^2$ | ES / $t$-stat | Max DD / $\beta_{4P}$ | $\Delta\text{ES}$ vs. 4P | Boot $p$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **A. Spanning (HAC-10 vs. 4-Pillar + BTC + S&P 500 + $\Delta$VIX):** `P14` SOL Vol-Gate | 1,016 | **+6.54** | `0.0062` | **+2.93** | `+0.004` | — | — |
+| **A. Spanning (HAC-10):** `P14` Composite (`SOL` + `Raydium CPMM` + `cbBTC`) | 1,016 | **+10.54** | `0.0165` | **+5.20** | `-0.030` | — | — |
+| **A. Spanning (HAC-10):** `P15` 4-Rail Eurodollar Rotator (`$100k` Live Fees) | 1,016 | **+1.66** | `0.0027` | **+4.71** | `+0.002` | — | — |
+| **B. Full `1,016d` OOS:** `BTC` Spot Buy & Hold | 1,016 | -14.18 | 47.74 | -0.170 | -65.44 | -0.253 | 0.6180 |
+| B. Full `1,016d` OOS: Baseline 4-Pillar + U.S. T-Bill Cash (Net `15 bps`) | 1,016 | 3.47 | 3.09 | -0.238 | -3.26 | -0.321 | 0.0000 |
+| **B. Full `1,016d` OOS:** Baseline 4-Pillar + Solana RWA (Net `15 bps`) | 1,016 | 4.50 | 3.09 | 0.083 | -3.36 | 0.000 | — |
+| B. Full `1,016d` OOS: 5-Pillar A1 (`100%` `P15` Eurodollar Cash, Zero `ONYC`) | 1,016 | 4.30 | 3.09 | 0.021 | -3.31 | -0.062 | 0.2248 |
+| B. Full `1,016d` OOS: 5-Pillar A2 (`50/50` `P15` Eurodollar / Solana RWA) | 1,016 | 4.40 | 3.09 | 0.052 | -3.33 | -0.031 | 0.2248 |
+| B. Full `1,016d` OOS: 5-Pillar B (`80%` 4-Pillar + `20%` `P14` SOL Vol-Gate) | 1,016 | 5.86 | 2.54 | 0.604 | -2.65 | **+0.521** | **0.0138** |
+| B. Full `1,016d` OOS: 6-Pillar (`P14` SOL Vol-Gate + `P15` Eurodollar/RWA) | 1,016 | 5.78 | 2.54 | 0.574 | -2.64 | **+0.490** | **0.0200** |
+| **B. Full `1,016d` OOS: 6-Pillar (`P14` Composite + `P15` Eurodollar/RWA)** | 1,016 | **6.62** | **2.53** | **0.886** | **-2.59** | **+0.803** | **0.0003** |
+| B. Full `1,016d` OOS: 6-Pillar (`25%` Locked CEX Margin Haircut) | 1,016 | 5.03 | 2.53 | 0.294 | -2.71 | +0.211 | 0.2450 |
+| **C. `2026` Bear Era (`263d`):** `BTC` Spot Buy & Hold | 263 | -42.24 | 45.86 | -1.048 | -50.27 | — | — |
+| C. `2026` Bear Era (`263d`): Baseline 4-Pillar + Solana RWA (Net `15 bps`) | 263 | 7.51 | 2.73 | 1.262 | -1.30 | — | — |
+| C. `2026` Bear Era (`263d`): 6-Pillar (`P14` SOL Vol-Gate + `P15` Eurodollar) | 263 | 7.09 | 2.17 | 1.405 | -1.02 | — | — |
+| **C. `2026` Bear Era (`263d`): 6-Pillar (`P14` Composite + `P15` Eurodollar)** | 263 | **7.81** | **2.19** | **1.698** | **-0.95** | — | — |
+| C. `2026` Bear Era (`263d`): 6-Pillar (`25%` Locked CEX Margin Haircut) | 263 | 6.38 | 2.19 | 1.090 | -1.05 | — | — |
+
+| Six-Sleeve Pairwise Daily Return Correlations (`N = 1,016`) | `S1_VRP` | `S2_PerpBasis` | `S3_Trend` | `S4_SolRWA` | `S5_P14_CLMM` | `S6_P15_EuroUSD` |
+|---|---:|---:|---:|---:|---:|---:|
+| **`S1_VRP`** (Deribit Regime-Filtered Short Variance) | 1.000 | 0.045 | -0.234 | 0.039 | **0.178** | **0.011** |
+| **`S2_PerpBasis`** (`JitoSOL` + Gated MTM Perp Carry) | 0.045 | 1.000 | -0.102 | 0.465 | **0.202** | **0.171** |
+| **`S3_Trend`** (Crowding-Gated Crypto Trend) | -0.234 | -0.102 | 1.000 | -0.046 | **-0.017** | **-0.017** |
+| **`S4_SolRWA`** (Solana RWA & DeFi Cash Waterfall) | 0.039 | 0.465 | -0.046 | 1.000 | **0.165** | **0.472** |
+| **`S5_P14_CLMM`** (`P14` Vol-Gated CLMM / CPMM Composite) | **0.178** | **0.202** | **-0.017** | **0.165** | 1.000 | **0.080** |
+| **`S6_P15_EuroUSD`** (`P15` 4-Rail Multi-Chain Eurodollar) | **0.011** | **0.171** | **-0.017** | **0.472** | **0.080** | 1.000 |
+
+![Six-Pillar Capstone Extension Wealth and Sleeve Correlation Matrix](../figures/fig6_p14_p15_extension.png)
+
+Three institutional portfolio conclusions stand out from Table 9, Table 9b, and Figure 6:
+
+1. **Genuine Structural Orthogonality Across On-Chain Short Gamma and Cross-Chain Dollar Carry:** Spanning regressions against the full 4-pillar Capstone, `BTC`, `S&P 500`, and `^VIX` reject zero alpha at $p < 0.004$ for both `P14 SOL Vol-Gate` (`+6.54%/yr`, $t = +2.93$), `P14 Composite` (`+10.54%/yr`, $t = +5.20$, $R^2 = 1.65\%$), and `P15 Eurodollar` (`+1.66%/yr` over `^IRX`, $t = +4.71$, $R^2 = 0.27\%$). Remarkably, `S5_P14_CLMM` correlates at just `+0.178` with Deribit `S1_VRP`—confirming that DEX flow-driven liquidity fees harvest a distinct risk premium from centralized option variance.
+2. **Statistically Significant Sharpe Uplift & Sub-1% Bear-Market Drawdowns:** Adding `20%` `P14` plus the `50/50` `P15` Eurodollar/RWA treasury sleeve elevates 1,016-day CAGR from `4.50%` to **`6.62%`**, compresses annualized volatility by `18%` (`3.09% -> 2.53%`), boosts Excess Sharpe by **`+0.803`** (`0.083 -> 0.886`, Politis–Romano block-bootstrap $p = 0.0003$), and trims MaxDD from `-3.36%` to **`-2.59%`**. During the `-42.24%` 2026 Bitcoin contraction, the Six-Pillar Capstone compounds at **`+7.81%` CAGR (`1.698` Excess Sharpe)** with a sub-1% maximum drawdown (**`-0.95%`**), and still delivers **`+6.38%` CAGR (`1.090` ES, `-1.05%` MaxDD)** under a `25%` locked CEX margin haircut.
+3. **Credit-Risk vs. Carry Frontier in Treasury Sweeps:** Replacing U.S. T-Bills (`3.47%` CAGR) with pure overcollateralized `P15` Multi-Rail Eurodollar lending (`Aave v3` + `Kamino`, `4.30%` CAGR) adds **`+83 bps/yr`** with zero `ONYC` insurance-underwriting exposure, while the `50/50` `P15 + Solana RWA` blend diversifies away single-chain Solana/reinsurance concentration at a statistically insignificant `-10 bps/yr` trade-off ($p = 0.2248$).
+
+---
+
 ## 4. Methodological Caveats and Implementation Risks
 
 1. **Perpetual Funding Accrual vs. Intraday Basis MTM:** Our daily perp carry series sums realized 8-hour funding payments cleanly without modeling temporary intraday futures-vs-spot basis widening during flash wicks, which increases live margin maintenance requirements even when funding eventually reverts.
@@ -240,7 +285,7 @@ Finally, Table 6 tests whether results depend on tuned hyperparameters by evalua
 
 ## 5. Conclusion
 
-Combining orthogonal derivatives risk premia (`BTC/ETH` Volatility Risk Premia, staking-adjusted `JitoSOL` and `BTC/ETH` perpetual basis, and crowding-gated crypto trend) with a point-in-time Solana RWA collateral waterfall fundamentally transforms digital-asset risk-adjusted compounding. Across 2,000 causal out-of-sample days (`2021–2026`), our bounded equal-risk-contribution engine lifts Excess Sharpe over U.S. T-Bills from `0.282` (`BTC`) to `1.011` net (`1.250` gross), shrinks peak drawdowns from `-76.63%` to `-3.36%`, and preserves `+7.50%` net CAGR through the `-42.24%` 2026 crypto contraction.
+Combining orthogonal derivatives risk premia (`BTC/ETH` Volatility Risk Premia, staking-adjusted `JitoSOL` and `BTC/ETH` perpetual basis, and crowding-gated crypto trend) with a point-in-time Solana RWA collateral waterfall fundamentally transforms digital-asset risk-adjusted compounding. Across 2,000 causal out-of-sample days (`2021–2026`), our bounded equal-risk-contribution 4-pillar engine lifts Excess Sharpe over U.S. T-Bills from `0.282` (`BTC`) to `1.035` net (`1.277` gross; `+2.75%` macro-unspanned HAC alpha, $p = 0.0163$), shrinks peak drawdowns from `-76.63%` to `-3.36%`, and preserves `+7.51%` net CAGR through the `-42.24%` 2026 crypto contraction. Extending the architecture to **six pillars** across the 1,016-day live DeFi overlap (`2024–2026`) by integrating volatility-gated Solana CLMM/CPMM liquidity provisioning (`Paper #14`, `+10.54%/yr` unspanned alpha, $t = +5.20$) and multi-rail cross-chain Eurodollar treasury rotation (`Paper #15`, `+1.66%/yr` unspanned alpha, $t = +4.71$) raises OOS Excess Sharpe by **`+0.803`** ($p = 0.0003$), compresses annualized volatility to **`2.53%`**, and achieves **`+7.81%` CAGR (`1.698` Excess Sharpe)** at a sub-1% maximum drawdown (`-0.95%`) during the 2026 Bitcoin bear market.
 
 ---
 
@@ -254,3 +299,5 @@ Combining orthogonal derivatives risk premia (`BTC/ETH` Volatility Risk Premia, 
 - Lam, T. L. (2026b). Leverage crowding, deleveraging cascades, and tail-risk margining in cryptocurrency perpetual futures. Working Paper (`perp-tail-risk-engine`).
 - Lam, T. L. (2026c). Variance risk premia, volatility skew, and perp cascade dynamics: Evidence from multi-exchange crypto options. Working Paper (`crypto-volatility-skew-vrp`).
 - Lam, T. L. (2026d). Institutional real-world assets (RWAs) and yieldcoins on Solana: Treasury pass-through, collateral looping, and secondary liquidity premia. Working Paper (`solana-rwa-yieldcoins`).
+- Lam, T. L. (2026e). Concentrated liquidity market-making as short gamma: Loss-versus-rebalancing (LVR), fee-tier competition, and dynamic volatility fees on Solana DEXs. Working Paper (`solana-clmm-lvr`).
+- Lam, T. L. (2026f). The on-chain Eurodollar market: Cross-chain stablecoin yield dispersion, capital flow segmentation, and multi-rail arbitrage across Ethereum, Solana, Arbitrum, and Base. Working Paper (`cross-chain-dollar-basis`).
