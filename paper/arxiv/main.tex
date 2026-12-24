@@ -1,3 +1,4 @@
+\ifdefined\XeTeXversion\else\pdfoutput=1\fi
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -259,7 +260,7 @@ Capstone ERC + U.S. T-Bill Sweep (\texttt{\textasciicircum{}IRX}) & 1.035 & 1.07
 
 \subsection{Macro-Equity Spanning, Deflated Sharpe, Margin Haircuts \& 5-Way Ablation}
 
-To stress-test external validity against data-mining critiques, equity/macro correlation, and realistic derivatives margin lockups, Tables 7 and 8 report TradFi/crypto spanning regressions, Bailey--López de Prado Deflated Sharpe diagnostics, idle-margin haircuts (\texttt{0\%} to \texttt{50\%} locked at \texttt{0\%} yield), and a 5-way causal Leave-One-Out pillar ablation (Figure 5).
+To stress-test external validity against data-mining critiques, equity/macro correlation, and realistic derivatives margin lockups, Tables 7 and 8 report TradFi/crypto spanning regressions, Bailey--L\'opez de Prado Deflated Sharpe diagnostics, idle-margin haircuts (\texttt{0\%} to \texttt{50\%} locked at \texttt{0\%} yield), and a 5-way causal Leave-One-Out pillar ablation (Figure 5).
 
 \begin{table}[htbp]
 \centering
@@ -270,11 +271,11 @@ To stress-test external validity against data-mining critiques, equity/macro cor
 \toprule
 Test Specification (\texttt{N = 2,000} Days, HAC 5-Lag SEs) & Regressor / Metric & Estimate / Alpha & SE & $t$-stat & $p$-val & $R^2$ / Details \\
 \midrule
-\textbf{Multi-Factor Macro Spanning} & \textbf{Annualized Alpha (\%)} & \textbf{+2.7503} & 1.1455 & \textbf{+2.40} & \textbf{0.0163} & \texttt{R² = 0.3436} \\
+\textbf{Multi-Factor Macro Spanning} & \textbf{Annualized Alpha (\%)} & \textbf{+2.7503} & 1.1455 & \textbf{+2.40} & \textbf{0.0163} & $R^2 = 0.3436$ \\
 Multi-Factor Macro Spanning & \texttt{ex\_btc} (Crypto Beta) & +0.0337 & 0.0031 & +10.76 & 0.0000 & Minimal beta (\texttt{0.034}) \\
 Multi-Factor Macro Spanning & \texttt{ex\_sp500} (S\&P 500 Beta) & -0.0034 & 0.0084 & -0.40 & 0.6860 & Zero equity span \\
 Multi-Factor Macro Spanning & \texttt{d\_vix} / \texttt{d\_irx} & -0.0052 / -0.0538 & --- & -1.12 / -0.36 & > 0.26 & Zero VIX/rate beta \\
-\textbf{Bailey--López de Prado (\texttt{K = 16}, \texttt{T = 2,000})} & \textbf{PSR / Deflated Sharpe (\texttt{DSR})} & \textbf{0.9918 / 0.8865} & --- & $z = 1.21$ & 0.1135 & \texttt{SR* = 0.514}, \texttt{kurt = 16.85} \\
+\textbf{Bailey--L\'opez de Prado (\texttt{K = 16}, \texttt{T = 2,000})} & \textbf{PSR / Deflated Sharpe (\texttt{DSR})} & \textbf{0.9918 / 0.8865} & --- & $z = 1.21$ & 0.1135 & \texttt{SR* = 0.514}, \texttt{kurt = 16.85} \\
 \bottomrule
 \end{tabular}}
 \end{table}
